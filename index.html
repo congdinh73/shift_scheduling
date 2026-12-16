@@ -414,8 +414,9 @@
     ];
 
     const DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-    let currentMonth = 1;
-    let currentYear = 2027;
+    const today = new Date();
+    let currentMonth = today.getMonth() + 1;
+    let currentYear = today.getFullYear();
     let selectedDay = 0; // index 0 -> ngày 1
     let daysInMonth = 31;
     let schedule = []; // [10][daysInMonth]
@@ -455,7 +456,9 @@
       for (let m = 1; m <= 12; m++) {
         mSel.innerHTML += `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>Tháng ${m}</option>`;
       }
-      for (let y = 2026; y <= 2028; y++) {
+      const startYear = Math.min(2026, currentYear - 1);
+      const endYear = Math.max(2028, currentYear + 2);
+      for (let y = startYear; y <= endYear; y++) {
         ySel.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`;
       }
       mSel.onchange = () => changeSchedulePeriod();
