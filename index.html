@@ -461,8 +461,21 @@
       for (let y = startYear; y <= endYear; y++) {
         ySel.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`;
       }
-      mSel.onchange = () => changeSchedulePeriod();
-      ySel.onchange = () => changeSchedulePeriod();
+      const onPeriodChange = () => {
+        const nextMonth = +mSel.value;
+        const nextYear = +ySel.value;
+        const hasChanged = nextMonth !== currentMonth || nextYear !== currentYear;
+        const loadBtn = document.getElementById('loadButton');
+        if (hasChanged) {
+          updateDraftStatus(`Đã chọn Tháng ${nextMonth}/${nextYear} • Bấm "Tải lịch" để mở`);
+          loadBtn.style.background = '#d97706';
+        } else {
+          updateDraftStatus('');
+          loadBtn.style.background = '';
+        }
+      };
+      mSel.onchange = onPeriodChange;
+      ySel.onchange = onPeriodChange;
 
       resetEmptySchedule();
       loadPrevMonthLastShifts();
@@ -965,7 +978,37 @@
       if (SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
         return showToast('Chưa gắn URL Apps Script!');
       }
-      if (scheduleDirty && !discardChanges && !await askConfirm('Tải lại sẽ thay thế lịch đang sửa. Các thay đổi chưa lưu sẽ mất.', { title: 'Tải lại lịch', danger: true })) return;
+      const monthSelect = document.getElementById('monthSelect');
+      const yearSelect = document.getElementById('yearSelect');
+      const nextMonth = +monthSelect.value;
+      const nextYear = +yearSelect.value;
+      const periodChanged = nextMonth !== currentMonth || nextYear !== currentYear;
+
+      if (scheduleDirty && !discardChanges) {
+        const msg = periodChanged
+          ? `Lịch tháng ${currentMonth}/${currentYear} có thay đổi chưa lưu. Nếu tải tháng ${nextMonth}/${nextYear}, các thay đổi này sẽ bị bỏ.`
+          : 'Tải lại sẽ thay thế lịch đang sửa. Các thay đổi chưa lưu sẽ mất.';
+        if (!await askConfirm(msg, { title: periodChanged ? 'Chuyển kỳ & bỏ thay đổi chưa lưu' : 'Tải lại lịch', danger: true })) {
+          monthSelect.value = currentMonth;
+          yearSelect.value = currentYear;
+          document.getElementById('loadButton').style.background = '';
+          updateDraftStatus('');
+          return;
+        }
+        if (periodChanged) {
+          try { localStorage.removeItem(draftStorageKey()); } catch (error) { console.warn('Could not remove discarded draft:', error); }
+        }
+      }
+
+      document.getElementById('loadButton').style.background = '';
+
+      if (periodChanged) {
+        currentMonth = nextMonth;
+        currentYear = nextYear;
+        resetEmptySchedule();
+        loadPrevMonthLastShifts();
+        if (restoreDraft()) return;
+      }
       const loadButton = document.getElementById('loadButton');
       const requestId = ++loadRequestId;
       const requestedMonth = currentMonth;
