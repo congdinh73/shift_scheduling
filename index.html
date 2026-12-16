@@ -94,6 +94,15 @@
     }
     .alert-box.incomplete { background: #f1f5f9; color: #334155; }
 
+    /* Daily Quick Actions */
+    .daily-actions {
+      display: flex; gap: 8px; padding: 8px 16px 0;
+    }
+    .daily-actions button {
+      flex: 1; font-size: 13px; padding: 8px 10px;
+    }
+    #undoButton { flex: 0 0 auto; min-width: 104px; }
+
     /* Staff Cards */
     .section-label {
       padding: 14px 16px 6px; font-size: 12px; font-weight: 700;
@@ -114,10 +123,23 @@
       border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .staff-top {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px;
     }
-    .staff-name { font-weight: 700; font-size: 15px; }
-    .staff-meta { font-size: 12px; color: var(--muted); }
+    .staff-title-group {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .staff-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .prev-shift-badge {
+      display: inline-flex; align-items: center; width: fit-content;
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+    }
+    .prev-shift-badge.prev-c1 { background: var(--amber-bg); color: #b45309; border-color: #fde68a; }
+    .prev-shift-badge.prev-c2 { background: var(--blue-bg); color: #0369a1; border-color: #bae6fd; }
+    .prev-shift-badge.prev-c3 { background: var(--night-bg); color: #3730a3; border-color: #c7d2fe; }
+    .prev-shift-badge.prev-hc { background: var(--hc-bg); color: #047857; border-color: #a7f3d0; }
+    .prev-shift-badge.prev-other { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+    .staff-meta { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     .shift-btns {
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
@@ -126,6 +148,9 @@
       padding: 9px 0; border-radius: 8px; border: 1.5px solid var(--border);
       background: #f8fafc; font-weight: 700; font-size: 13px; color: var(--muted);
       text-align: center; cursor: pointer;
+    }
+    .s-btn.c3-c1-warn:not(.selected) {
+      border-style: dashed; border-color: #f87171; color: #b91c1c; background: #fff5f5;
     }
     .s-btn[data-val="C1"].selected { background: var(--amber-bg); border-color: var(--amber); color: #b45309; }
     .s-btn[data-val="C2"].selected { background: var(--blue-bg); border-color: var(--blue); color: #0369a1; }
@@ -138,7 +163,6 @@
     .summary-wrap { padding: 12px 16px; }
     .summary-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .summary-actions button { flex: 1; padding: 10px; }
-    #undoButton { flex: 0 0 auto; }
     .month-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .overview-item { padding: 10px 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
     .overview-value { display: block; font-size: 18px; font-weight: 700; }
@@ -225,9 +249,6 @@
       .counter-pill span { padding: 2px 4px; margin-left: 1px; }
       .nav-tabs { padding-left: 5px; padding-right: 5px; gap: 3px; }
       .nav-btn { font-size: 11px; line-height: 1.2; padding: 6px 2px; }
-      .staff-top { align-items: flex-start; gap: 8px; }
-      .staff-name { line-height: 1.3; }
-      .staff-meta { text-align: right; white-space: nowrap; }
       .s-btn { min-height: 44px; }
       .summary-wrap { padding: 10px 12px; }
       .summary-actions button { min-width: 140px; }
@@ -281,8 +302,9 @@
         <option value="Thu phí viên">Thu phí viên</option>
       </select>
     </div>
-    <div class="summary-actions" style="padding: 8px 16px 0; margin: 0;">
+    <div class="daily-actions">
       <button id="undoButton" onclick="undoLastChange()" disabled>Hoàn tác</button>
+      <button id="copyPrevDayBtn" onclick="copyPreviousDaySchedule()">Chép ca hôm qua</button>
     </div>
     <div class="alert-box" id="alertBox"></div>
     <div id="staffContainer"></div>
@@ -397,6 +419,7 @@
     let selectedDay = 0; // index 0 -> ngày 1
     let daysInMonth = 31;
     let schedule = []; // [10][daysInMonth]
+    let prevMonthLastShifts = Array(STAFF.length).fill(''); // Ca ngày cuối tháng trước
     let editingStaffIdx = null;
     let confirmResolver = null;
     let scheduleDirty = false;
@@ -439,6 +462,7 @@
       ySel.onchange = () => changeSchedulePeriod();
 
       resetEmptySchedule();
+      loadPrevMonthLastShifts();
       if (!restoreDraft()) loadFromSheet();
     }
 
@@ -450,6 +474,50 @@
       scheduleDirty = false;
       updateDraftStatus('');
       renderAll();
+    }
+
+    function getPrevPeriod(month = currentMonth, year = currentYear) {
+      return month === 1 ? { month: 12, year: year - 1 } : { month: month - 1, year };
+    }
+
+    // Lấy ca ngày cuối tháng trước từ bản nháp cục bộ hoặc từ Sheet (chạy nền)
+    async function loadPrevMonthLastShifts() {
+      const prev = getPrevPeriod();
+      prevMonthLastShifts = Array(STAFF.length).fill('');
+
+      // 1. Ưu tiên đọc nhanh từ bản nháp localStorage nếu tháng trước đã từng mở
+      try {
+        const savedPrev = localStorage.getItem(draftStorageKey(prev.month, prev.year));
+        if (savedPrev) {
+          const parsed = JSON.parse(savedPrev);
+          if (Array.isArray(parsed.schedule) && parsed.schedule.length === STAFF.length) {
+            prevMonthLastShifts = parsed.schedule.map(row => Array.isArray(row) && row.length ? (row[row.length - 1] || '') : '');
+            if (selectedDay === 0) renderAll();
+          }
+        }
+      } catch (e) { /* ignore */ }
+
+      // 2. Gọi nền lấy dữ liệu chính thức từ Google Sheets cho tháng trước
+      if (SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      const reqMonth = currentMonth;
+      const reqYear = currentYear;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=load&month=${prev.month}&year=${prev.year}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (currentMonth !== reqMonth || currentYear !== reqYear) return;
+        if (data.status === 'found' && Array.isArray(data.schedule) && data.schedule.length === STAFF.length) {
+          prevMonthLastShifts = data.schedule.map(row => Array.isArray(row) && row.length ? (row[row.length - 1] || '') : '');
+          if (selectedDay === 0) renderAll();
+        }
+      } catch (e) { /* Bỏ qua nếu tháng trước chưa có trên Sheet */ }
+    }
+
+    function getPreviousDayShifts() {
+      if (selectedDay > 0) {
+        return STAFF.map((_, sIdx) => schedule[sIdx][selectedDay - 1] || '');
+      }
+      return prevMonthLastShifts;
     }
 
     async function changeSchedulePeriod() {
@@ -468,6 +536,7 @@
       currentMonth = nextMonth;
       currentYear = nextYear;
       resetEmptySchedule();
+      loadPrevMonthLastShifts();
       if (!restoreDraft()) loadFromSheet();
     }
 
@@ -542,6 +611,7 @@
 
       STAFF.forEach((s, sIdx) => {
         const val = schedule[sIdx][dIdx];
+        const prevVal = dIdx > 0 ? schedule[sIdx][dIdx - 1] : prevMonthLastShifts[sIdx];
         if (!val) unassigned++;
         if (counts[val] !== undefined) counts[val]++;
         else if (val.startsWith('HC')) counts.HC++;
@@ -549,7 +619,7 @@
         else if (val.startsWith('C2 +')) counts.C2++;
 
         // Cảnh báo C3 hôm trước nối tiếp C1 hôm sau (06h59 -> 07h00)
-        if (dIdx > 0 && schedule[sIdx][dIdx - 1] === 'C3' && val === 'C1') {
+        if (prevVal === 'C3' && val === 'C1') {
           warnings.push(`⚠️ ${s.name}: Trực C3 hôm qua nối liền C1 hôm nay.`);
         }
       });
@@ -572,6 +642,18 @@
       const undoButton = document.getElementById('undoButton');
       undoButton.disabled = !undoHistory.length;
       undoButton.textContent = undoHistory.length ? `Hoàn tác (${undoHistory.length})` : 'Hoàn tác';
+
+      const copyBtn = document.getElementById('copyPrevDayBtn');
+      const prevShifts = getPreviousDayShifts();
+      const hasPrevData = prevShifts.some(v => v !== '');
+      copyBtn.disabled = !hasPrevData;
+      if (selectedDay > 0) {
+        copyBtn.textContent = `Chép ca ngày ${selectedDay}/${currentMonth}`;
+      } else {
+        const prev = getPrevPeriod();
+        const lastDom = new Date(prev.year, prev.month, 0).getDate();
+        copyBtn.textContent = `Chép ca ${lastDom}/${prev.month}`;
+      }
     }
 
     function renderDayStrip() {
@@ -606,11 +688,22 @@
       }
     }
 
+    function getPrevShiftBadgeClass(code) {
+      if (code === 'C1') return 'prev-c1';
+      if (code === 'C2') return 'prev-c2';
+      if (code === 'C3') return 'prev-c3';
+      if (code === 'HC') return 'prev-hc';
+      if (code && code !== 'N') return 'prev-other';
+      return '';
+    }
+
     function renderDailyStaff() {
       const container = document.getElementById('staffContainer');
       container.innerHTML = '';
       let lastRole = '';
       const selectedRole = document.getElementById('roleFilter').value;
+      const prevShifts = getPreviousDayShifts();
+      const prevDayLabel = selectedDay > 0 ? 'Hôm qua' : 'Cuối tháng trước';
 
       STAFF.forEach((s, sIdx) => {
         if (selectedRole !== 'all' && selectedRole !== s.role) return;
@@ -619,8 +712,12 @@
           container.innerHTML += `<div class="section-label" data-role="${s.role}">${s.role}</div>`;
         }
         const cur = schedule[sIdx][selectedDay] || '';
+        const prevShift = prevShifts[sIdx] || '';
         const isBase = ['C1', 'C2', 'C3', 'HC', 'N'].includes(cur);
         const otherLabel = (!isBase && cur) ? cur : 'Khác';
+        const prevBadgeText = prevShift ? `${prevDayLabel}: ${prevShift}` : `${prevDayLabel}: Chưa xếp`;
+        const prevBadgeClass = getPrevShiftBadgeClass(prevShift);
+        const warnC1 = prevShift === 'C3';
 
         const card = document.createElement('div');
         card.className = 'staff-card';
@@ -628,13 +725,16 @@
         card.style.margin = '0 16px 8px';
         card.innerHTML = `
           <div class="staff-top">
-            <div class="staff-name">${sIdx + 1}. ${s.name}</div>
+            <div class="staff-title-group">
+              <div class="staff-name">${sIdx + 1}. ${s.name}</div>
+              <span class="prev-shift-badge ${prevBadgeClass}">${prevBadgeText}</span>
+            </div>
             <div class="staff-meta">${calcStaffStats(sIdx).hours}h (${calcStaffStats(sIdx).days} công)</div>
           </div>
           <div class="shift-btns">
             ${['C1', 'C2', 'C3', 'HC', 'N'].map(code => `
-              <button class="s-btn ${cur === code ? 'selected' : ''}" data-val="${code}"
-                onclick="setShift(${sIdx}, '${code}')">${code}</button>
+              <button class="s-btn ${cur === code ? 'selected' : ''} ${(code === 'C1' && warnC1) ? 'c3-c1-warn' : ''}" data-val="${code}"
+                onclick="setShift(${sIdx}, '${code}')">${(code === 'C1' && warnC1) ? '!C1' : code}</button>
             `).join('')}
             <button class="s-btn ${(!isBase && cur) ? 'selected' : ''}" data-val="OTHER"
               onclick="openOtherModal(${sIdx})">${otherLabel}</button>
@@ -677,6 +777,25 @@
       schedule[sIdx][selectedDay] = val;
       markScheduleDirty();
       renderAll();
+    }
+
+    async function copyPreviousDaySchedule() {
+      const prevShifts = getPreviousDayShifts();
+      if (!prevShifts.some(v => v !== '')) {
+        return showToast('Ngày trước đó chưa có dữ liệu ca.');
+      }
+      const hasCurrentShifts = STAFF.some((_, sIdx) => schedule[sIdx][selectedDay] !== '');
+      if (hasCurrentShifts) {
+        const label = selectedDay > 0 ? `ngày ${selectedDay}/${currentMonth}` : 'ngày cuối tháng trước';
+        if (!await askConfirm(`Ghi đè toàn bộ phân ca ngày ${selectedDay + 1}/${currentMonth} bằng lịch của ${label}?`, { title: 'Chép ca hôm qua' })) return;
+      }
+      rememberUndo();
+      STAFF.forEach((_, sIdx) => {
+        schedule[sIdx][selectedDay] = prevShifts[sIdx] || '';
+      });
+      markScheduleDirty();
+      renderAll();
+      showToast(`Đã chép ca sang ngày ${selectedDay + 1}/${currentMonth}.`);
     }
 
     function rememberUndo() {
