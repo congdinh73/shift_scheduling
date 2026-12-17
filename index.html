@@ -739,12 +739,13 @@
       const twoDaysAgoShifts = getTwoDaysAgoShifts();
       const prev = getPrevPeriod();
       const prevLastDom = new Date(prev.year, prev.month, 0).getDate();
-      const prevDayLabel = selectedDay > 0 ? `Ngày ${selectedDay}` : `${prevLastDom}/${prev.month}`;
+      const fmtDM = (d, m) => `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+      const prevDayLabel = selectedDay > 0 ? fmtDM(selectedDay, currentMonth) : fmtDM(prevLastDom, prev.month);
       const twoDaysAgoLabel = selectedDay > 1
-        ? `Ngày ${selectedDay - 1}`
+        ? fmtDM(selectedDay - 1, currentMonth)
         : selectedDay === 1
-          ? `${prevLastDom}/${prev.month}`
-          : `${prevLastDom - 1}/${prev.month}`;
+          ? fmtDM(prevLastDom, prev.month)
+          : fmtDM(prevLastDom - 1, prev.month);
 
       STAFF.forEach((s, sIdx) => {
         if (selectedRole !== 'all' && selectedRole !== s.role) return;
