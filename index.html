@@ -129,6 +129,9 @@
       display: flex; flex-direction: column; gap: 4px;
     }
     .staff-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .prev-badges-row {
+      display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    }
     .prev-shift-badge {
       display: inline-flex; align-items: center; width: fit-content;
       font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
@@ -420,7 +423,8 @@
     let selectedDay = 0; // index 0 -> ngày 1
     let daysInMonth = 31;
     let schedule = []; // [10][daysInMonth]
-    let prevMonthLastShifts = Array(STAFF.length).fill(''); // Ca ngày cuối tháng trước
+    let prevMonthLastShifts = Array(STAFF.length).fill(''); // Ca ngày cuối tháng trước (D-1)
+    let prevMonthSecondLastShifts = Array(STAFF.length).fill(''); // Ca ngày áp cuối tháng trước (D-2)
     let editingStaffIdx = null;
     let confirmResolver = null;
     let scheduleDirty = false;
@@ -496,10 +500,11 @@
       return month === 1 ? { month: 12, year: year - 1 } : { month: month - 1, year };
     }
 
-    // Lấy ca ngày cuối tháng trước từ bản nháp cục bộ hoặc từ Sheet (chạy nền)
+    // Lấy ca 2 ngày cuối tháng trước từ bản nháp cục bộ hoặc từ Sheet (chạy nền)
     async function loadPrevMonthLastShifts() {
       const prev = getPrevPeriod();
       prevMonthLastShifts = Array(STAFF.length).fill('');
+      prevMonthSecondLastShifts = Array(STAFF.length).fill('');
 
       // 1. Ưu tiên đọc nhanh từ bản nháp localStorage nếu tháng trước đã từng mở
       try {
@@ -507,8 +512,9 @@
         if (savedPrev) {
           const parsed = JSON.parse(savedPrev);
           if (Array.isArray(parsed.schedule) && parsed.schedule.length === STAFF.length) {
-            prevMonthLastShifts = parsed.schedule.map(row => Array.isArray(row) && row.length ? (row[row.length - 1] || '') : '');
-            if (selectedDay === 0) renderAll();
+            prevMonthLastShifts = parsed.schedule.map(row => Array.isArray(row) && row.length >= 1 ? (row[row.length - 1] || '') : '');
+            prevMonthSecondLastShifts = parsed.schedule.map(row => Array.isArray(row) && row.length >= 2 ? (row[row.length - 2] || '') : '');
+            if (selectedDay <= 1) renderAll();
           }
         }
       } catch (e) { /* ignore */ }
@@ -523,8 +529,9 @@
         const data = await res.json();
         if (currentMonth !== reqMonth || currentYear !== reqYear) return;
         if (data.status === 'found' && Array.isArray(data.schedule) && data.schedule.length === STAFF.length) {
-          prevMonthLastShifts = data.schedule.map(row => Array.isArray(row) && row.length ? (row[row.length - 1] || '') : '');
-          if (selectedDay === 0) renderAll();
+          prevMonthLastShifts = data.schedule.map(row => Array.isArray(row) && row.length >= 1 ? (row[row.length - 1] || '') : '');
+          prevMonthSecondLastShifts = data.schedule.map(row => Array.isArray(row) && row.length >= 2 ? (row[row.length - 2] || '') : '');
+          if (selectedDay <= 1) renderAll();
         }
       } catch (e) { /* Bỏ qua nếu tháng trước chưa có trên Sheet */ }
     }
@@ -534,6 +541,16 @@
         return STAFF.map((_, sIdx) => schedule[sIdx][selectedDay - 1] || '');
       }
       return prevMonthLastShifts;
+    }
+
+    function getTwoDaysAgoShifts() {
+      if (selectedDay > 1) {
+        return STAFF.map((_, sIdx) => schedule[sIdx][selectedDay - 2] || '');
+      }
+      if (selectedDay === 1) {
+        return prevMonthLastShifts;
+      }
+      return prevMonthSecondLastShifts;
     }
 
     async function changeSchedulePeriod() {
@@ -719,7 +736,15 @@
       let lastRole = '';
       const selectedRole = document.getElementById('roleFilter').value;
       const prevShifts = getPreviousDayShifts();
-      const prevDayLabel = selectedDay > 0 ? 'Hôm qua' : 'Cuối tháng trước';
+      const twoDaysAgoShifts = getTwoDaysAgoShifts();
+      const prev = getPrevPeriod();
+      const prevLastDom = new Date(prev.year, prev.month, 0).getDate();
+      const prevDayLabel = selectedDay > 0 ? `Ngày ${selectedDay}` : `${prevLastDom}/${prev.month}`;
+      const twoDaysAgoLabel = selectedDay > 1
+        ? `Ngày ${selectedDay - 1}`
+        : selectedDay === 1
+          ? `${prevLastDom}/${prev.month}`
+          : `${prevLastDom - 1}/${prev.month}`;
 
       STAFF.forEach((s, sIdx) => {
         if (selectedRole !== 'all' && selectedRole !== s.role) return;
@@ -729,9 +754,12 @@
         }
         const cur = schedule[sIdx][selectedDay] || '';
         const prevShift = prevShifts[sIdx] || '';
+        const twoAgoShift = twoDaysAgoShifts[sIdx] || '';
         const isBase = ['C1', 'C2', 'C3', 'HC', 'N'].includes(cur);
         const otherLabel = (!isBase && cur) ? cur : 'Khác';
-        const prevBadgeText = prevShift ? `${prevDayLabel}: ${prevShift}` : `${prevDayLabel}: Chưa xếp`;
+        const twoAgoBadgeText = twoAgoShift ? `${twoDaysAgoLabel}: ${twoAgoShift}` : `${twoDaysAgoLabel}: -`;
+        const twoAgoBadgeClass = getPrevShiftBadgeClass(twoAgoShift);
+        const prevBadgeText = prevShift ? `${prevDayLabel}: ${prevShift}` : `${prevDayLabel}: -`;
         const prevBadgeClass = getPrevShiftBadgeClass(prevShift);
         const warnC1 = prevShift === 'C3';
 
@@ -743,7 +771,10 @@
           <div class="staff-top">
             <div class="staff-title-group">
               <div class="staff-name">${sIdx + 1}. ${s.name}</div>
-              <span class="prev-shift-badge ${prevBadgeClass}">${prevBadgeText}</span>
+              <div class="prev-badges-row">
+                <span class="prev-shift-badge ${twoAgoBadgeClass}">${twoAgoBadgeText}</span>
+                <span class="prev-shift-badge ${prevBadgeClass}">${prevBadgeText}</span>
+              </div>
             </div>
             <div class="staff-meta">${calcStaffStats(sIdx).hours}h (${calcStaffStats(sIdx).days} công)</div>
           </div>
