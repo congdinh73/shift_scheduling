@@ -86,6 +86,44 @@
     .dot-warn { background: var(--danger); }
     .dot-empty { background: #94a3b8; }
 
+    /* Day Roster Summary (compact overview of the whole station for the selected day) */
+    .day-roster {
+      margin: 10px 16px 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .day-roster-head {
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      font-size: 12px; font-weight: 700; color: var(--text); user-select: none;
+    }
+    .day-roster-toggle {
+      font-size: 11px; font-weight: 600; color: var(--primary); background: var(--primary-light);
+      padding: 2px 8px; border-radius: 99px;
+    }
+    .day-roster-grid {
+      display: grid; gap: 6px; margin-top: 8px;
+    }
+    .day-roster.collapsed .day-roster-grid { display: none; }
+    .roster-row {
+      display: grid; grid-template-columns: 44px 1fr; align-items: start; gap: 6px;
+      font-size: 12px; line-height: 1.4;
+    }
+    .roster-code {
+      font-weight: 700; text-align: center; padding: 2px 0; border-radius: 6px; font-size: 11px;
+    }
+    .roster-code.c1 { background: var(--amber-bg); color: #b45309; }
+    .roster-code.c2 { background: var(--blue-bg); color: #0369a1; }
+    .roster-code.c3 { background: var(--night-bg); color: #3730a3; }
+    .roster-code.hc { background: var(--hc-bg); color: #047857; }
+    .roster-code.n { background: #e2e8f0; color: #334155; }
+    .roster-code.empty { background: #f1f5f9; color: #64748b; }
+    .roster-names { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .roster-name-chip {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+      padding: 2px 6px; font-size: 11px; color: var(--text); cursor: pointer;
+    }
+    .roster-name-chip:active { background: var(--primary-light); border-color: var(--primary); }
+    .roster-empty-text { color: #94a3b8; font-size: 11px; font-style: italic; }
+
     /* Alert Banner */
     .alert-box {
       margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px;
@@ -310,6 +348,13 @@
       <button id="copyPrevDayBtn" onclick="copyPreviousDaySchedule()">Chép ca hôm qua</button>
     </div>
     <div class="alert-box" id="alertBox"></div>
+    <div class="day-roster" id="dayRoster">
+      <div class="day-roster-head" onclick="toggleDayRoster()">
+        <span id="dayRosterTitle">Tổng quan cả trạm trong ngày</span>
+        <span class="day-roster-toggle" id="dayRosterToggle">Thu gọn</span>
+      </div>
+      <div class="day-roster-grid" id="dayRosterGrid"></div>
+    </div>
     <div id="staffContainer"></div>
   </div>
 
@@ -669,6 +714,7 @@
 
     function renderAll() {
       renderDayStrip();
+      renderDayRoster();
       renderDailyStaff();
       renderCounterAndAlerts();
       renderSummary();
@@ -687,6 +733,72 @@
         const lastDom = new Date(prev.year, prev.month, 0).getDate();
         copyBtn.textContent = `Chép ca ${lastDom}/${prev.month}`;
       }
+    }
+
+
+    function toggleDayRoster() {
+      const box = document.getElementById('dayRoster');
+      const collapsed = box.classList.toggle('collapsed');
+      document.getElementById('dayRosterToggle').textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
+    }
+
+    function shortStaffName(fullName) {
+      const parts = fullName.trim().split(/\s+/);
+      return parts.length >= 2 ? parts.slice(-2).join(' ') : fullName;
+    }
+
+    function scrollToStaff(sIdx) {
+      const roleFilter = document.getElementById('roleFilter');
+      if (roleFilter.value !== 'all' && roleFilter.value !== STAFF[sIdx].role) {
+        roleFilter.value = 'all';
+        renderDailyStaff();
+      }
+      const el = document.getElementById(`staff-card-${sIdx}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderDayRoster() {
+      const grid = document.getElementById('dayRosterGrid');
+      const title = document.getElementById('dayRosterTitle');
+      if (!grid || !title) return;
+      title.textContent = `Quân số cả trạm • ${String(selectedDay + 1).padStart(2, '0')}/${String(currentMonth).padStart(2, '0')}`;
+
+      const groups = [
+        { key: 'C1', cls: 'c1', label: 'C1', list: [] },
+        { key: 'C2', cls: 'c2', label: 'C2', list: [] },
+        { key: 'C3', cls: 'c3', label: 'C3', list: [] },
+        { key: 'HC', cls: 'hc', label: 'HC', list: [] },
+        { key: 'N', cls: 'n', label: 'Nghỉ', list: [] },
+        { key: '', cls: 'empty', label: 'Chưa', list: [] }
+      ];
+
+      STAFF.forEach((s, idx) => {
+        const val = schedule[idx][selectedDay] || '';
+        const item = { idx, name: shortStaffName(s.name), val };
+        if (val === 'C1' || val.startsWith('C1 +')) groups[0].list.push(item);
+        else if (val === 'C2' || val.startsWith('C2 +')) groups[1].list.push(item);
+        else if (val === 'C3') groups[2].list.push(item);
+        else if (val === 'HC' || val.startsWith('HC')) groups[3].list.push(item);
+        else if (val === 'N' || val === 'P' || val === 'CĐ') groups[4].list.push(item);
+        else if (!val) groups[5].list.push(item);
+        else groups[3].list.push(item);
+      });
+
+      grid.innerHTML = groups
+        .filter(g => g.key === 'C1' || g.key === 'C2' || g.key === 'C3' || g.list.length > 0)
+        .map(g => `
+          <div class="roster-row">
+            <span class="roster-code ${g.cls}">${g.label} (${g.list.length})</span>
+            <div class="roster-names">
+              ${g.list.length
+                ? g.list.map(p => {
+                    const suffix = (g.key === 'N' && p.val !== 'N') ? ` (${p.val})` : '';
+                    return `<button type="button" class="roster-name-chip" onclick="scrollToStaff(${p.idx})">${p.name}${suffix}</button>`;
+                  }).join('')
+                : '<span class="roster-empty-text">Chưa có</span>'}
+            </div>
+          </div>
+        `).join('');
     }
 
     function renderDayStrip() {
@@ -766,6 +878,7 @@
 
         const card = document.createElement('div');
         card.className = 'staff-card';
+        card.id = `staff-card-${sIdx}`;
         card.dataset.role = s.role;
         card.style.margin = '0 16px 8px';
         card.innerHTML = `
