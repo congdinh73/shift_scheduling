@@ -26,10 +26,12 @@
       --danger: #ef4444;
       --danger-bg: #fee2e2;
       --danger-text: #b91c1c;
-      --sticky-w: 112px;
+      --sticky-w: 118px;
       --day-w: 40px;
       --sum-w: 50px;
+      --head-h: 38px;
       --row-h: 36px;
+      --foot-h: 24px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -135,7 +137,7 @@
     .matrix-toolbar-btns { display: flex; gap: 6px; flex: 0 0 auto; }
     .matrix-toolbar-btns button { min-height: 30px; padding: 3px 9px; font-size: 11px; }
 
-    /* Two-pane synchronized matrix: left column fixed, right columns scroll X only */
+    /* Two-pane synchronized matrix: locked row heights prevent Safari sub-pixel drift */
     .matrix-card {
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -147,7 +149,7 @@
       display: flex;
       width: 100%;
       max-width: 100%;
-      align-items: stretch;
+      align-items: flex-start;
     }
     .matrix-left-pane {
       flex: 0 0 var(--sticky-w);
@@ -182,13 +184,25 @@
       min-width: 100%;
     }
 
+    .matrix-table tr {
+      height: var(--row-h);
+    }
+    .matrix-table thead tr {
+      height: var(--head-h);
+    }
+    .matrix-table tfoot tr {
+      height: var(--foot-h);
+    }
+
     .matrix-table th, .matrix-table td {
+      box-sizing: border-box;
       padding: 0;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       text-align: center;
       vertical-align: middle;
       background: var(--surface);
+      overflow: hidden;
     }
     .matrix-left-pane .matrix-table th,
     .matrix-left-pane .matrix-table td {
@@ -198,10 +212,10 @@
     }
     .matrix-table thead th {
       background: #f8fafc;
-      height: 38px;
+      height: var(--head-h);
       font-size: 11px;
       color: var(--muted);
-      line-height: 1.2;
+      line-height: 1.15;
       font-variant-numeric: tabular-nums;
     }
     .matrix-right-pane thead th {
@@ -215,35 +229,38 @@
       box-shadow: inset 0 -2px 0 var(--primary);
     }
     .matrix-left-pane thead th {
-      padding-left: 8px;
+      padding-left: 9px;
       font-weight: 700;
     }
     .matrix-left-pane tbody td {
       height: var(--row-h);
-      padding: 0 4px 0 7px;
+      padding: 0 5px 0 9px;
       cursor: pointer;
     }
     .matrix-left-pane tbody td:active { background: var(--primary-light); }
 
     .matrix-staff-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 3px;
-      height: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      height: calc(var(--row-h) - 1px);
+      overflow: hidden;
     }
-    .matrix-staff-info { min-width: 0; flex: 1; line-height: 1.15; }
+    .matrix-staff-info { min-width: 0; flex: 1; line-height: 1.12; }
     .matrix-staff-name {
+      display: flex; align-items: center; gap: 5px;
       font-weight: 700; font-size: 11.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .matrix-staff-sub {
       font-size: 9.5px; color: var(--muted); white-space: nowrap;
       overflow: hidden; text-overflow: ellipsis;
+      padding-left: 11px;
     }
     .matrix-staff-chevron {
-      font-size: 14px; line-height: 1; color: #94a3b8; font-weight: 600; flex: 0 0 auto;
+      font-size: 13px; line-height: 1; color: #94a3b8; font-weight: 600; flex: 0 0 auto;
     }
     .matrix-role-dot {
       display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-      margin-right: 4px; vertical-align: middle;
+      flex: 0 0 6px;
     }
 
     .matrix-right-pane tbody td {
@@ -253,10 +270,22 @@
       height: var(--row-h);
     }
     .matrix-cell {
-      width: 100%; height: var(--row-h); min-height: 0; padding: 0;
-      border: none; background: transparent; border-radius: 0;
-      font-size: 11.5px; font-weight: 700; color: var(--muted);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 100%;
+      height: calc(var(--row-h) - 1px);
+      max-height: calc(var(--row-h) - 1px);
+      min-height: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
     .matrix-cell.c1 { background: var(--amber-bg); color: #b45309; }
     .matrix-cell.c2 { background: var(--blue-bg); color: #0369a1; }
@@ -282,16 +311,26 @@
       border-top: 2px solid var(--border-strong);
     }
     .matrix-table tfoot td {
-      background: #f8fafc; font-size: 10.5px; font-weight: 700; height: 24px;
-      color: var(--text); font-variant-numeric: tabular-nums;
+      background: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      height: var(--foot-h);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
     .matrix-left-pane tfoot td {
-      padding-left: 7px;
+      padding-left: 9px;
       font-size: 10.5px;
     }
     .matrix-table tfoot td.short { background: var(--danger-bg); color: var(--danger-text); }
     .matrix-table tbody tr:last-child td { border-bottom: none; }
     .matrix-table tfoot tr:last-child td { border-bottom: none; }
+    .matrix-table tbody tr:last-child .matrix-cell,
+    .matrix-table tbody tr:last-child .matrix-staff-row {
+      height: var(--row-h);
+      max-height: var(--row-h);
+    }
 
     /* Shared Shift Buttons (used in Modals) */
     .s-btn {
@@ -427,18 +466,20 @@
 
     @media (max-width: 560px) {
       :root {
-        --sticky-w: 104px;
+        --sticky-w: 112px;
         --day-w: 38px;
         --sum-w: 46px;
+        --head-h: 34px;
         --row-h: 34px;
+        --foot-h: 22px;
       }
       .header { align-items: stretch; flex-direction: column; gap: 6px; padding: 7px 10px; }
       .header-title { font-size: 14px; }
       .month-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 5px; }
       .month-picker select { min-width: 0; width: 100%; min-height: 36px; padding: 4px 6px; font-size: 13px; }
       .month-picker .btn-primary { min-height: 36px; padding: 4px 10px; font-size: 13px; }
-      .matrix-table thead th { height: 34px; font-size: 10.5px; }
-      .matrix-table tfoot td { height: 22px; font-size: 10px; }
+      .matrix-table thead th { font-size: 10.5px; }
+      .matrix-table tfoot td { font-size: 10px; }
       .matrix-staff-name { font-size: 11px; }
       .matrix-staff-sub { font-size: 9px; }
       .matrix-cell { font-size: 11px; }
@@ -665,6 +706,7 @@
     let scheduleDirty = false;
     let undoHistory = [];
     let loadRequestId = 0;
+    let shouldScrollToToday = true;
 
     function getTodayIdxForCurrentView() {
       const now = new Date();
@@ -741,6 +783,7 @@
       schedule = Array.from({ length: STAFF.length }, () => Array(daysInMonth).fill(''));
       undoHistory = [];
       scheduleDirty = false;
+      shouldScrollToToday = true;
       updateDraftStatus('');
       renderAll();
     }
@@ -1021,7 +1064,7 @@
         leftHtml += `<tr><td onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${s.name}">
           <div class="matrix-staff-row">
             <div class="matrix-staff-info">
-              <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span>${shortStaffName(s.name)}</div>
+              <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span><span>${shortStaffName(s.name)}</span></div>
               <div class="matrix-staff-sub">${s.role}</div>
             </div>
             <span class="matrix-staff-chevron" aria-hidden="true">›</span>
@@ -1080,7 +1123,18 @@
       </div>`;
 
       const newRightPane = container.querySelector('.matrix-right-pane');
-      if (newRightPane) newRightPane.scrollLeft = prevScrollLeft;
+      if (newRightPane) {
+        if (shouldScrollToToday && todayIdx >= 0) {
+          const todayTh = newRightPane.querySelector('th.today-col');
+          if (todayTh) {
+            const target = Math.max(0, todayTh.offsetLeft - Math.max(0, newRightPane.clientWidth / 2 - todayTh.offsetWidth / 2));
+            newRightPane.scrollLeft = target;
+          }
+          shouldScrollToToday = false;
+        } else {
+          newRightPane.scrollLeft = prevScrollLeft;
+        }
+      }
     }
 
     function calcStaffStats(sIdx) {
@@ -1267,6 +1321,7 @@
           schedule = loaded;
           scheduleDirty = false;
           undoHistory = [];
+          shouldScrollToToday = true;
           persistDraft();
           updateDraftStatus('Đã tải từ Google Sheets');
           renderAll();
