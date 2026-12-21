@@ -317,6 +317,120 @@
       font-size: 13px; font-weight: 600; z-index: 80; display: none;
       width: max-content; max-width: calc(100vw - 32px); text-align: center;
     }
+
+    /* Header Quick Save */
+    .header-left { display: flex; flex-direction: column; min-width: 0; }
+    .header-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .quick-save-btn {
+      display: none; min-height: 32px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+      border-radius: 99px; border: 1px solid #0284c7; background: #0284c7; color: #fff;
+      white-space: nowrap; flex: 0 0 auto;
+    }
+    .quick-save-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+    .quick-save-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Empty month CTA banner */
+    .empty-month-banner {
+      display: none; margin: 10px 16px 0; padding: 12px 14px; border-radius: 12px;
+      background: #e0f2fe; border: 1px solid #bae6fd; color: #0c4a6e;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .empty-month-banner.show { display: flex; }
+    .empty-month-text { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .empty-month-banner button {
+      flex: 0 0 auto; min-height: 38px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+      border-radius: 8px; border: none; background: var(--primary); color: #fff; white-space: nowrap;
+    }
+    body.compact-mode .empty-month-banner { margin: 6px 12px 0; padding: 8px 10px; }
+
+    /* Collapsible alert box */
+    .alert-box { cursor: pointer; user-select: none; }
+    .alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .alert-toggle-pill {
+      font-size: 11px; font-weight: 700; opacity: 0.85; white-space: nowrap;
+    }
+    .alert-details { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); }
+    .alert-box.collapsed .alert-details { display: none; }
+
+    /* Nav tabs: 4 tabs */
+    .nav-tabs { grid-template-columns: repeat(4, 1fr); }
+
+    /* Matrix View (Bảng tháng giống Sheet) */
+    .matrix-wrap { padding: 10px 12px 16px; }
+    .matrix-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .matrix-hint { font-size: 12px; color: var(--muted); flex: 1; min-width: 180px; }
+    .matrix-toolbar-btns { display: flex; gap: 6px; }
+    .matrix-toolbar-btns button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
+    .matrix-mode-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .matrix-scroll {
+      overflow: auto; max-height: calc(100vh - 220px); border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+    .matrix-table {
+      width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0;
+      font-size: 12px; border: none; border-radius: 0; table-layout: auto;
+    }
+    .matrix-table th, .matrix-table td {
+      padding: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      text-align: center; vertical-align: middle; background: var(--surface);
+    }
+    .matrix-table thead th {
+      position: sticky; top: 0; z-index: 3; background: #f8fafc;
+      min-width: 38px; width: 38px; height: 42px; font-size: 11px; color: var(--muted);
+    }
+    .matrix-table thead th.weekend { background: #eef2ff; color: #4338ca; }
+    .matrix-table thead th.today-col { background: #e0f2fe; color: #0369a1; }
+    .matrix-table thead th.sticky-col {
+      left: 0; z-index: 5; min-width: 112px; width: 112px; max-width: 112px;
+      text-align: left; padding-left: 8px; box-shadow: 2px 0 5px rgba(15,23,42,0.06);
+    }
+    .matrix-table tbody td.sticky-col {
+      position: sticky; left: 0; z-index: 2; min-width: 112px; width: 112px; max-width: 112px;
+      text-align: left; padding: 6px 6px 6px 8px; background: var(--surface);
+      box-shadow: 2px 0 5px rgba(15,23,42,0.06); cursor: pointer;
+    }
+    .matrix-table tbody td.sticky-col:active { background: var(--primary-light); }
+    .matrix-staff-name { font-weight: 700; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .matrix-staff-sub { font-size: 10px; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+    .matrix-role-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .matrix-cell {
+      width: 38px; min-width: 38px; height: 40px; padding: 0; border: none; background: transparent;
+      font-size: 11px; font-weight: 700; color: var(--muted); border-radius: 0; min-height: 40px;
+      display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer;
+    }
+    .matrix-cell.c1 { background: var(--amber-bg); color: #b45309; }
+    .matrix-cell.c2 { background: var(--blue-bg); color: #0369a1; }
+    .matrix-cell.c3 { background: var(--night-bg); color: #3730a3; }
+    .matrix-cell.hc { background: var(--hc-bg); color: #047857; }
+    .matrix-cell.n { background: #e2e8f0; color: #334155; }
+    .matrix-cell.other { background: #fce7f3; color: #9d174d; }
+    .matrix-cell.weekend-empty { background: #f8fafc; }
+    .matrix-cell.c3-c1-bad { box-shadow: inset 0 0 0 2px #ef4444; }
+    .matrix-cell:active { filter: brightness(0.93); }
+    .matrix-table td.sum-col, .matrix-table th.sum-col {
+      min-width: 50px; width: 50px; background: #f8fafc; font-size: 11px; padding: 0 4px;
+    }
+    .matrix-table tfoot td {
+      background: #f8fafc; font-size: 11px; font-weight: 700; height: 26px; color: var(--text);
+    }
+    .matrix-table tfoot td.sticky-col {
+      position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 8px;
+      box-shadow: 2px 0 5px rgba(15,23,42,0.06);
+    }
+    .matrix-table tfoot td.short { background: #fee2e2; color: #b91c1c; }
+
+    /* Range fill modal */
+    .range-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .range-field label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .range-field input, .range-field select {
+      width: 100%; min-height: 40px; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); font-family: inherit; font-size: 14px; font-weight: 600;
+    }
+
     @media (max-width: 560px) {
       .header { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 12px; }
       .header-title { font-size: 15px; }
@@ -332,14 +446,14 @@
       .summary-wrap { padding: 10px 12px; }
       .summary-actions button { min-width: 140px; }
       .table-scroll { overflow: visible; }
-      .table-scroll table { display: block; min-width: 0; width: 100%; overflow: visible; border: 0; background: transparent; }
-      .table-scroll thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-      .table-scroll tbody { display: grid; gap: 10px; }
-      .table-scroll tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-      .table-scroll td { min-width: 0; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; }
-      .table-scroll td:first-child { position: static; grid-column: 1 / -1; width: auto; min-width: 0; padding: 10px 12px; background: #f8fafc; box-shadow: none; }
-      .table-scroll td:not(:first-child) { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-      .table-scroll td:not(:first-child)::before { content: attr(data-label); color: var(--muted); font-size: 10px; font-weight: 600; }
+      .summary-table-scroll table { display: block; min-width: 0; width: 100%; overflow: visible; border: 0; background: transparent; }
+      .summary-table-scroll thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+      .summary-table-scroll tbody { display: grid; gap: 10px; }
+      .summary-table-scroll tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+      .summary-table-scroll td { min-width: 0; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; }
+      .summary-table-scroll td:first-child { position: static; grid-column: 1 / -1; width: auto; min-width: 0; padding: 10px 12px; background: #f8fafc; box-shadow: none; }
+      .summary-table-scroll td:not(:first-child) { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+      .summary-table-scroll td:not(:first-child)::before { content: attr(data-label); color: var(--muted); font-size: 10px; font-weight: 600; }
       .sync-content { padding: 12px; padding-bottom: 20px; gap: 10px; }
       .sync-card { padding: 14px; border-radius: 12px; }
       .sync-action { font-size: 14px; }
@@ -349,6 +463,7 @@
     }
     @media (min-width: 760px) {
       #view-daily, #view-summary, #view-sync { max-width: 760px; margin: 0 auto; }
+      #view-matrix { max-width: 1280px; margin: 0 auto; }
       .day-strip { position: sticky; top: 0; z-index: 10; }
       .bottom-panel { left: 50%; right: auto; width: min(100%, 760px); transform: translateX(-50%); }
     }
@@ -357,7 +472,13 @@
 <body class="compact-mode">
 
   <div class="header">
-    <div class="header-title">TTP QL12A • Xếp ca<span class="draft-status" id="draftStatus">Đang tải lịch...</span></div>
+    <div class="header-left">
+      <div class="header-top-row">
+        <div class="header-title">TTP QL12A • Xếp ca</div>
+        <button type="button" class="quick-save-btn" id="quickSaveBtn" onclick="syncData('save_pc')">Lưu nháp</button>
+      </div>
+      <span class="draft-status" id="draftStatus">Đang tải lịch...</span>
+    </div>
     <div class="month-picker">
       <label class="sr-only" for="monthSelect">Chọn tháng</label>
       <select id="monthSelect"></select>
@@ -388,7 +509,11 @@
       <button id="undoButton" onclick="undoLastChange()" disabled>Hoàn tác</button>
       <button id="copyPrevDayBtn" onclick="copyPreviousDaySchedule()">Chép ca hôm qua</button>
     </div>
-    <div class="alert-box" id="alertBox"></div>
+    <div class="empty-month-banner" id="emptyMonthBanner">
+      <div class="empty-month-text">Tháng này chưa có lịch trực.</div>
+      <button type="button" onclick="autoRotateSchedule()">Tạo lịch xoay ca</button>
+    </div>
+    <div class="alert-box collapsed" id="alertBox" onclick="toggleAlertDetails()"></div>
     <div class="day-roster collapsed" id="dayRoster">
       <div class="day-roster-head" onclick="toggleDayRoster()">
         <span id="dayRosterTitle">Tổng quan cả trạm trong ngày</span>
@@ -399,7 +524,25 @@
     <div id="staffContainer" class="staff-list-wrap"></div>
   </div>
 
-  <!-- VIEW 2: THỐNG KÊ CÔNG -->
+  <!-- VIEW 2: BẢNG THÁNG (GIỐNG SHEET) -->
+  <div id="view-matrix" style="display:none;">
+    <div class="matrix-wrap">
+      <div class="empty-month-banner" id="emptyMonthBannerMatrix" style="margin:0 0 8px;">
+        <div class="empty-month-text">Tháng này chưa có lịch trực.</div>
+        <button type="button" onclick="autoRotateSchedule()">Tạo lịch xoay ca</button>
+      </div>
+      <div class="matrix-toolbar">
+        <div class="matrix-hint" id="matrixHint">Chạm ô để đổi ca • Chạm tên để điền dải ngày</div>
+        <div class="matrix-toolbar-btns">
+          <button type="button" id="matrixUndoBtn" onclick="undoLastChange()" disabled>Hoàn tác</button>
+          <button type="button" class="matrix-mode-btn active" id="matrixModeBtn" onclick="toggleMatrixTapMode()">Chạm: Xoay ca</button>
+        </div>
+      </div>
+      <div class="matrix-scroll" id="matrixScroll" role="region" aria-label="Bảng phân ca cả tháng"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: THỐNG KÊ CÔNG -->
   <div id="view-summary" style="display:none;">
     <div class="summary-wrap">
       <div class="month-overview" id="monthOverview"></div>
@@ -407,7 +550,7 @@
         <button onclick="autoRotateSchedule()">Tạo lịch xoay ca</button>
         <button class="btn-danger" onclick="resetSchedule()">Xóa toàn bộ phân ca</button>
       </div>
-      <div class="table-scroll" role="region" aria-label="Bảng tổng hợp công">
+      <div class="table-scroll summary-table-scroll" role="region" aria-label="Bảng tổng hợp công">
       <table>
         <thead>
           <tr>
@@ -457,19 +600,47 @@
     <div class="live-counter" id="liveCounter" role="status" aria-live="polite"></div>
     <div class="nav-tabs">
       <button class="nav-btn active" id="tab-daily" onclick="switchTab('daily')">Xếp ca</button>
+      <button class="nav-btn" id="tab-matrix" onclick="switchTab('matrix')">Bảng tháng</button>
       <button class="nav-btn" id="tab-summary" onclick="switchTab('summary')">Tổng hợp</button>
       <button class="nav-btn" id="tab-sync" onclick="switchTab('sync')">Lưu / Chốt</button>
     </div>
   </div>
 
-  <!-- MODAL CA ĐẶC BIỆT -->
+  <!-- MODAL CHỌN CA / CA ĐẶC BIỆT -->
   <div class="modal-backdrop" id="otherModal" onclick="closeModal(event)">
     <div class="modal-sheet" onclick="event.stopPropagation()">
-      <div class="staff-name" id="modalTitle">Chọn ký hiệu khác</div>
-      <div class="modal-grid">
+      <div class="staff-name" id="modalTitle">Chọn ký hiệu ca</div>
+      <div class="modal-grid" id="modalShiftGrid">
         <button class="s-btn" onclick="applyCustomShift('P')">P (Phép)</button>
         <button class="s-btn" onclick="applyCustomShift('CĐ')">CĐ (Chế độ)</button>
         <button class="s-btn" onclick="applyCustomShift('')">Xóa ca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐIỀN DẢI NGÀY CHO 1 NHÂN SỰ -->
+  <div class="modal-backdrop" id="rangeModal" onclick="closeRangeModal()">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="staff-name" id="rangeModalTitle">Điền nhanh dải ngày</div>
+      <div class="range-row">
+        <div class="range-field">
+          <label for="rangeFrom">Từ ngày</label>
+          <input type="number" id="rangeFrom" min="1" max="31" value="1" />
+        </div>
+        <div class="range-field">
+          <label for="rangeTo">Đến ngày</label>
+          <input type="number" id="rangeTo" min="1" max="31" value="1" />
+        </div>
+      </div>
+      <div class="modal-grid">
+        <button class="s-btn" data-val="C1" onclick="applyRangeShift('C1')">C1</button>
+        <button class="s-btn" data-val="C2" onclick="applyRangeShift('C2')">C2</button>
+        <button class="s-btn" data-val="C3" onclick="applyRangeShift('C3')">C3</button>
+        <button class="s-btn" data-val="HC" onclick="applyRangeShift('HC')">HC</button>
+        <button class="s-btn" data-val="N" onclick="applyRangeShift('N')">N (Nghỉ)</button>
+        <button class="s-btn" data-val="P" onclick="applyRangeShift('P')">P (Phép)</button>
+        <button class="s-btn" data-val="CĐ" onclick="applyRangeShift('CĐ')">CĐ</button>
+        <button class="s-btn" onclick="applyRangeShift('')">Xóa ca</button>
       </div>
     </div>
   </div>
@@ -512,6 +683,9 @@
     let prevMonthLastShifts = Array(STAFF.length).fill(''); // Ca ngày cuối tháng trước (D-1)
     let prevMonthSecondLastShifts = Array(STAFF.length).fill(''); // Ca ngày áp cuối tháng trước (D-2)
     let editingStaffIdx = null;
+    let editingDayIdx = null;
+    let rangeStaffIdx = null;
+    let matrixTapMode = 'cycle'; // 'cycle' | 'pick'
     let confirmResolver = null;
     let scheduleDirty = false;
     let undoHistory = [];
@@ -564,6 +738,8 @@
           updateDraftStatus('');
           loadBtn.style.background = '';
         }
+        const qBtn = document.getElementById('quickSaveBtn');
+        if (qBtn) qBtn.classList.toggle('show', scheduleDirty && !hasChanged);
       };
       mSel.onchange = onPeriodChange;
       ySel.onchange = onPeriodChange;
@@ -657,6 +833,13 @@
       if (!status) return;
       status.textContent = message || (scheduleDirty ? 'Bản nháp tự lưu trên thiết bị' : 'Không có thay đổi chưa lưu');
       status.classList.toggle('unsaved', scheduleDirty);
+      const qBtn = document.getElementById('quickSaveBtn');
+      const mSel = document.getElementById('monthSelect');
+      const ySel = document.getElementById('yearSelect');
+      if (qBtn && mSel && ySel) {
+        const samePeriod = (+mSel.value === currentMonth && +ySel.value === currentYear);
+        qBtn.classList.toggle('show', scheduleDirty && samePeriod);
+      }
     }
 
     function persistDraft() {
@@ -740,9 +923,21 @@
       renderDailyStaff();
       renderCounterAndAlerts();
       renderSummary();
+      renderMatrix();
+      const empty = isMonthEmpty();
+      const b1 = document.getElementById('emptyMonthBanner');
+      const b2 = document.getElementById('emptyMonthBannerMatrix');
+      if (b1) b1.classList.toggle('show', empty);
+      if (b2) b2.classList.toggle('show', empty);
+
       const undoButton = document.getElementById('undoButton');
       undoButton.disabled = !undoHistory.length;
       undoButton.textContent = undoHistory.length ? `Hoàn tác (${undoHistory.length})` : 'Hoàn tác';
+      const mUndo = document.getElementById('matrixUndoBtn');
+      if (mUndo) {
+        mUndo.disabled = !undoHistory.length;
+        mUndo.textContent = undoHistory.length ? `Hoàn tác (${undoHistory.length})` : 'Hoàn tác';
+      }
 
       const copyBtn = document.getElementById('copyPrevDayBtn');
       const prevShifts = getPreviousDayShifts();
@@ -940,14 +1135,25 @@
     function renderCounterAndAlerts() {
       const { counts, warnings, unassigned, hasActiveShift } = validateDay(selectedDay);
       const alertBox = document.getElementById('alertBox');
-      if (warnings.length || unassigned || !hasActiveShift) {
+      const items = [
+        !hasActiveShift && unassigned ? '' : !hasActiveShift ? 'Không có ca làm trong ngày này.' : '',
+        unassigned ? `Chưa phân ca cho ${unassigned} nhân sự.` : '',
+        ...warnings
+      ].filter(Boolean);
+      if (items.length) {
         alertBox.style.display = 'block';
         alertBox.classList.toggle('incomplete', !warnings.length);
-        alertBox.innerHTML = [
-          !hasActiveShift && unassigned ? '' : !hasActiveShift ? 'Không có ca làm trong ngày này.' : '',
-          unassigned ? `Chưa phân ca cho ${unassigned} nhân sự.` : '',
-          ...warnings
-        ].filter(Boolean).join('<br>');
+        const headline = warnings.length
+          ? `${warnings.length} cảnh báo${unassigned ? ` • ${unassigned} chưa xếp` : ''}`
+          : items[0];
+        const isCollapsed = alertBox.classList.contains('collapsed');
+        alertBox.innerHTML = `
+          <div class="alert-head">
+            <span>${headline}</span>
+            <span class="alert-toggle-pill">${items.length > 1 || warnings.length ? (isCollapsed ? 'Chi tiết' : 'Thu gọn') : ''}</span>
+          </div>
+          ${items.length > 1 || warnings.length ? `<div class="alert-details">${items.join('<br>')}</div>` : ''}
+        `;
         alertBox.setAttribute('role', warnings.length ? 'alert' : 'status');
       } else {
         alertBox.style.display = 'none';
@@ -1007,9 +1213,29 @@
       showToast(`Đã hoàn tác. Còn ${undoHistory.length} bước.`);
     }
 
-    function openOtherModal(sIdx) {
+    function openOtherModal(sIdx, dayIdx = selectedDay, showAll = false) {
       editingStaffIdx = sIdx;
-      document.getElementById('modalTitle').textContent = `${STAFF[sIdx].name} • Ngày ${selectedDay + 1}`;
+      editingDayIdx = dayIdx;
+      document.getElementById('modalTitle').textContent = `${STAFF[sIdx].name} • Ngày ${dayIdx + 1}/${currentMonth}`;
+      const grid = document.getElementById('modalShiftGrid');
+      if (showAll) {
+        grid.innerHTML = `
+          <button class="s-btn" data-val="C1" onclick="applyCustomShift('C1')">C1</button>
+          <button class="s-btn" data-val="C2" onclick="applyCustomShift('C2')">C2</button>
+          <button class="s-btn" data-val="C3" onclick="applyCustomShift('C3')">C3</button>
+          <button class="s-btn" data-val="HC" onclick="applyCustomShift('HC')">HC</button>
+          <button class="s-btn" data-val="N" onclick="applyCustomShift('N')">N (Nghỉ)</button>
+          <button class="s-btn" data-val="P" onclick="applyCustomShift('P')">P (Phép)</button>
+          <button class="s-btn" data-val="CĐ" onclick="applyCustomShift('CĐ')">CĐ</button>
+          <button class="s-btn" onclick="applyCustomShift('')">Xóa ca</button>
+        `;
+      } else {
+        grid.innerHTML = `
+          <button class="s-btn" onclick="applyCustomShift('P')">P (Phép)</button>
+          <button class="s-btn" onclick="applyCustomShift('CĐ')">CĐ (Chế độ)</button>
+          <button class="s-btn" onclick="applyCustomShift('')">Xóa ca</button>
+        `;
+      }
       document.getElementById('otherModal').style.display = 'flex';
     }
 
@@ -1018,13 +1244,154 @@
     }
 
     function applyCustomShift(val) {
-      if (editingStaffIdx !== null && schedule[editingStaffIdx][selectedDay] !== val) {
+      const targetDay = editingDayIdx !== null ? editingDayIdx : selectedDay;
+      if (editingStaffIdx !== null && schedule[editingStaffIdx][targetDay] !== val) {
         rememberUndo();
-        schedule[editingStaffIdx][selectedDay] = val;
+        schedule[editingStaffIdx][targetDay] = val;
         markScheduleDirty();
         renderAll();
       }
       closeModal();
+    }
+
+    function toggleAlertDetails() {
+      const box = document.getElementById('alertBox');
+      const collapsed = box.classList.toggle('collapsed');
+      const pill = box.querySelector('.alert-toggle-pill');
+      if (pill && pill.textContent) pill.textContent = collapsed ? 'Chi tiết' : 'Thu gọn';
+    }
+
+    function isMonthEmpty() {
+      return schedule.every(row => row.every(v => !v));
+    }
+
+    function getRoleColor(role) {
+      if (role === 'Trưởng ca') return '#8b5cf6';
+      if (role === 'Kỹ thuật') return '#0ea5e9';
+      return '#10b981';
+    }
+
+    function getShiftCellClass(val) {
+      if (val === 'C1') return 'c1';
+      if (val === 'C2') return 'c2';
+      if (val === 'C3') return 'c3';
+      if (val === 'HC') return 'hc';
+      if (val === 'N') return 'n';
+      if (val) return 'other';
+      return '';
+    }
+
+    function toggleMatrixTapMode() {
+      matrixTapMode = matrixTapMode === 'cycle' ? 'pick' : 'cycle';
+      const btn = document.getElementById('matrixModeBtn');
+      btn.textContent = matrixTapMode === 'cycle' ? 'Chạm: Xoay ca' : 'Chạm: Chọn ca';
+      btn.classList.toggle('active', matrixTapMode === 'cycle');
+      document.getElementById('matrixHint').textContent = matrixTapMode === 'cycle'
+        ? 'Chạm ô đổi vòng (C3→C2→C1→HC→N→trống) • Chạm tên để điền dải'
+        : 'Chạm ô mở bảng chọn ca • Chạm tên để điền dải ngày';
+    }
+
+    function handleMatrixCellClick(sIdx, dIdx) {
+      if (matrixTapMode === 'pick') {
+        openOtherModal(sIdx, dIdx, true);
+        return;
+      }
+      const order = ['', 'C3', 'C2', 'C1', 'HC', 'N'];
+      const cur = schedule[sIdx][dIdx] || '';
+      const pos = order.indexOf(cur);
+      const next = pos === -1 ? '' : order[(pos + 1) % order.length];
+      rememberUndo();
+      schedule[sIdx][dIdx] = next;
+      markScheduleDirty();
+      renderAll();
+    }
+
+    function openRangeModal(sIdx) {
+      rangeStaffIdx = sIdx;
+      document.getElementById('rangeModalTitle').textContent = `Điền nhanh • ${STAFF[sIdx].name}`;
+      const fromEl = document.getElementById('rangeFrom');
+      const toEl = document.getElementById('rangeTo');
+      fromEl.max = daysInMonth;
+      toEl.max = daysInMonth;
+      fromEl.value = selectedDay + 1;
+      toEl.value = Math.min(daysInMonth, selectedDay + 3);
+      document.getElementById('rangeModal').style.display = 'flex';
+    }
+
+    function closeRangeModal() {
+      document.getElementById('rangeModal').style.display = 'none';
+    }
+
+    function applyRangeShift(val) {
+      if (rangeStaffIdx === null) return;
+      const from = Math.max(1, Math.min(daysInMonth, parseInt(document.getElementById('rangeFrom').value, 10) || 1));
+      const to = Math.max(from, Math.min(daysInMonth, parseInt(document.getElementById('rangeTo').value, 10) || from));
+      rememberUndo();
+      for (let d = from - 1; d < to; d++) {
+        schedule[rangeStaffIdx][d] = val;
+      }
+      markScheduleDirty();
+      renderAll();
+      closeRangeModal();
+      showToast(`Đã điền ${val || 'trống'} cho ${shortStaffName(STAFF[rangeStaffIdx].name)} (ngày ${from}→${to}).`);
+    }
+
+    function renderMatrix() {
+      const container = document.getElementById('matrixScroll');
+      if (!container) return;
+      const prevScrollLeft = container.scrollLeft;
+
+      let thead = '<thead><tr><th class="sticky-col">Nhân sự</th>';
+      for (let d = 0; d < daysInMonth; d++) {
+        const dt = new Date(currentYear, currentMonth - 1, d + 1);
+        const dow = dt.getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const isSel = d === selectedDay;
+        thead += `<th class="${isWknd ? 'weekend' : ''} ${isSel ? 'today-col' : ''}">${String(d + 1).padStart(2, '0')}<br>${DOW[dow]}</th>`;
+      }
+      thead += '<th class="sum-col">Giờ<br>(Công)</th></tr></thead>';
+
+      let tbody = '<tbody>';
+      STAFF.forEach((s, sIdx) => {
+        const st = calcStaffStats(sIdx);
+        tbody += `<tr><td class="sticky-col" onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${s.name}">
+          <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span>${shortStaffName(s.name)}</div>
+          <div class="matrix-staff-sub">${s.role}</div>
+        </td>`;
+        for (let d = 0; d < daysInMonth; d++) {
+          const val = schedule[sIdx][d] || '';
+          const prevVal = d > 0 ? schedule[sIdx][d - 1] : prevMonthLastShifts[sIdx];
+          const isBad = prevVal === 'C3' && val === 'C1';
+          const dt = new Date(currentYear, currentMonth - 1, d + 1);
+          const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
+          const cls = getShiftCellClass(val) || (isWknd ? 'weekend-empty' : '');
+          tbody += `<td><button type="button" class="matrix-cell ${cls} ${isBad ? 'c3-c1-bad' : ''}" onclick="handleMatrixCellClick(${sIdx}, ${d})">${val || '·'}</button></td>`;
+        }
+        tbody += `<td class="sum-col"><b>${st.hours}</b><br><span style="color:var(--primary)">${st.days}</span></td></tr>`;
+      });
+      tbody += '</tbody>';
+
+      const reqs = [
+        { code: 'C1', min: 2 },
+        { code: 'C2', min: 2 },
+        { code: 'C3', min: 3 },
+        { code: 'HC', min: 0 }
+      ];
+      let tfoot = '<tfoot>';
+      reqs.forEach(r => {
+        tfoot += `<tr><td class="sticky-col">Tổng ${r.code}</td>`;
+        for (let d = 0; d < daysInMonth; d++) {
+          const { counts, hasActiveShift } = validateDay(d);
+          const cnt = counts[r.code] || 0;
+          const short = hasActiveShift && r.min > 0 && cnt < r.min;
+          tfoot += `<td class="${short ? 'short' : ''}">${cnt || ''}</td>`;
+        }
+        tfoot += '<td></td></tr>';
+      });
+      tfoot += '</tfoot>';
+
+      container.innerHTML = `<table class="matrix-table">${thead}${tbody}${tfoot}</table>`;
+      container.scrollLeft = prevScrollLeft;
     }
 
     function calcStaffStats(sIdx) {
@@ -1140,12 +1507,13 @@
     }
 
     function switchTab(tab) {
-      ['daily', 'summary', 'sync'].forEach(t => {
+      ['daily', 'matrix', 'summary', 'sync'].forEach(t => {
         document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
         document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
         document.getElementById(`tab-${t}`).setAttribute('aria-current', t === tab ? 'page' : 'false');
       });
       document.getElementById('liveCounter').style.display = tab === 'daily' ? 'flex' : 'none';
+      if (tab === 'matrix') renderMatrix();
       if (tab === 'summary') renderSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1263,6 +1631,8 @@
       monthSelect.disabled = true;
       yearSelect.disabled = true;
       buttons.forEach(button => { button.disabled = true; });
+      const qBtn = document.getElementById('quickSaveBtn');
+      if (qBtn) { qBtn.disabled = true; qBtn.textContent = 'Đang lưu...'; }
       const activeButton = buttons.find(button => button.getAttribute('onclick')?.includes(`'${action}'`));
       if (activeButton) activeButton.textContent = 'Đang lưu...';
       showToast('Đang đồng bộ lên Google Sheets...');
@@ -1303,6 +1673,7 @@
           button.disabled = false;
           button.textContent = originalLabels[idx];
         });
+        if (qBtn) { qBtn.disabled = false; qBtn.textContent = 'Lưu nháp'; }
         monthSelect.disabled = false;
         yearSelect.disabled = false;
       }
