@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Xếp Lịch Trực - TTP QL12A</title>
   <style>
     :root {
@@ -26,38 +26,49 @@
       --danger: #ef4444;
       --danger-bg: #fee2e2;
       --danger-text: #b91c1c;
+      --sticky-w: 112px;
+      --day-w: 40px;
+      --sum-w: 50px;
+      --row-h: 36px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+    }
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 
     /* Header */
     .header {
       position: sticky; top: 0; z-index: 20;
       background: var(--surface);
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .header-left { display: flex; flex-direction: column; min-width: 0; }
     .header-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .header-title { font-weight: 700; font-size: 16px; color: var(--primary); white-space: nowrap; }
-    .draft-status { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .header-title { font-weight: 700; font-size: 15px; color: var(--primary); white-space: nowrap; }
+    .draft-status { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 500; }
     .draft-status.unsaved { color: #b45309; }
     .month-picker { display: flex; align-items: center; gap: 6px; }
 
     select, button {
-      font-family: inherit; font-size: 14px; border-radius: 8px;
-      border: 1px solid var(--border); padding: 6px 10px;
+      font-family: inherit; font-size: 13px; border-radius: 8px;
+      border: 1px solid var(--border); padding: 5px 8px;
       background: var(--surface); color: var(--text); font-weight: 600;
     }
-    button { min-height: 42px; cursor: pointer; }
+    button { min-height: 38px; cursor: pointer; }
     button:focus-visible, select:focus-visible {
       outline: 3px solid rgba(2, 132, 199, 0.35); outline-offset: 2px;
     }
@@ -70,7 +81,7 @@
     }
 
     .btn-primary {
-      background: var(--primary); color: #fff; border: none; padding: 8px 12px;
+      background: var(--primary); color: #fff; border: none; padding: 6px 12px;
     }
     .btn-primary:active { opacity: 0.85; }
     .btn-primary.btn-needs-load {
@@ -82,7 +93,7 @@
     .btn-danger:active { background: #fecaca; }
 
     .quick-save-btn {
-      display: none; min-height: 32px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+      display: none; min-height: 30px; padding: 3px 10px; font-size: 12px; font-weight: 700;
       border-radius: 99px; border: 1px solid var(--primary); background: var(--primary); color: #fff;
       white-space: nowrap; flex: 0 0 auto;
     }
@@ -95,89 +106,156 @@
 
     /* Empty month CTA banner */
     .empty-month-banner {
-      display: none; margin: 0 0 8px; padding: 10px 12px; border-radius: 10px;
+      display: none; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px;
       background: #e0f2fe; border: 1px solid #bae6fd; color: #0c4a6e;
-      align-items: center; justify-content: space-between; gap: 10px;
+      align-items: center; justify-content: space-between; gap: 8px;
     }
     .empty-month-banner.show { display: flex; }
-    .empty-month-text { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .empty-month-text { font-size: 12px; font-weight: 600; line-height: 1.3; }
     .empty-month-banner button {
-      flex: 0 0 auto; min-height: 38px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+      flex: 0 0 auto; min-height: 34px; padding: 5px 10px; font-size: 12px; font-weight: 700;
       border-radius: 8px; border: none; background: var(--primary); color: #fff; white-space: nowrap;
     }
 
     /* Matrix View */
-    .matrix-wrap { padding: 10px 12px 14px; }
-    .matrix-toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 8px; flex-wrap: wrap;
+    .matrix-wrap {
+      padding: 6px 8px 8px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
-    .matrix-hint { font-size: 12px; color: var(--muted); flex: 1; min-width: 180px; }
-    .matrix-toolbar-btns { display: flex; gap: 6px; }
-    .matrix-toolbar-btns button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
-    .matrix-scroll {
-      overflow: auto;
-      max-height: calc(100dvh - 190px);
-      border-radius: 12px;
+    .matrix-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 6px; flex-wrap: nowrap;
+    }
+    .matrix-hint {
+      font-size: 11px; color: var(--muted); flex: 1; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .matrix-toolbar-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+    .matrix-toolbar-btns button { min-height: 30px; padding: 3px 9px; font-size: 11px; }
+
+    /* Two-pane synchronized matrix: left column fixed, right columns scroll X only */
+    .matrix-card {
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
+      width: 100%;
     }
+    .matrix-split {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      align-items: stretch;
+    }
+    .matrix-left-pane {
+      flex: 0 0 var(--sticky-w);
+      width: var(--sticky-w);
+      max-width: var(--sticky-w);
+      background: #f8fafc;
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+      z-index: 2;
+      overflow: hidden;
+    }
+    .matrix-right-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+    }
+
     .matrix-table {
-      width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0;
-      font-size: 12px; table-layout: auto;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      table-layout: fixed;
     }
+    .matrix-left-pane .matrix-table {
+      width: 100%;
+    }
+    .matrix-right-pane .matrix-table {
+      width: max-content;
+      min-width: 100%;
+    }
+
     .matrix-table th, .matrix-table td {
-      padding: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      text-align: center; vertical-align: middle; background: var(--surface);
+      padding: 0;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      background: var(--surface);
+    }
+    .matrix-left-pane .matrix-table th,
+    .matrix-left-pane .matrix-table td {
+      border-right: none;
+      text-align: left;
+      background: #f8fafc;
     }
     .matrix-table thead th {
-      position: -webkit-sticky; position: sticky; top: 0; z-index: 3;
-      background: #f8fafc; min-width: 42px; width: 42px; height: 44px;
-      font-size: 11px; color: var(--muted); line-height: 1.25;
+      background: #f8fafc;
+      height: 38px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
+    }
+    .matrix-right-pane thead th {
+      width: var(--day-w);
+      min-width: var(--day-w);
+      max-width: var(--day-w);
     }
     .matrix-table thead th.weekend { background: #eef2ff; color: #4338ca; }
     .matrix-table thead th.today-col {
       background: #e0f2fe; color: #0369a1;
       box-shadow: inset 0 -2px 0 var(--primary);
     }
-    .matrix-table thead th.sticky-col {
-      left: 0; z-index: 5; min-width: 124px; width: 124px; max-width: 124px;
-      text-align: left; padding-left: 8px;
-      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.06);
+    .matrix-left-pane thead th {
+      padding-left: 8px;
+      font-weight: 700;
     }
-    .matrix-table tbody td.sticky-col {
-      position: -webkit-sticky; position: sticky; left: 0; z-index: 2;
-      min-width: 124px; width: 124px; max-width: 124px;
-      text-align: left; padding: 6px 6px 6px 8px;
-      background: #f8fafc;
-      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.06);
+    .matrix-left-pane tbody td {
+      height: var(--row-h);
+      padding: 0 4px 0 7px;
       cursor: pointer;
     }
-    .matrix-table tbody td.sticky-col:active { background: var(--primary-light); }
+    .matrix-left-pane tbody td:active { background: var(--primary-light); }
+
     .matrix-staff-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      height: 100%;
     }
-    .matrix-staff-info { min-width: 0; flex: 1; }
+    .matrix-staff-info { min-width: 0; flex: 1; line-height: 1.15; }
     .matrix-staff-name {
-      font-weight: 700; font-size: 12px; color: var(--text);
+      font-weight: 700; font-size: 11.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .matrix-staff-sub {
-      font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap;
+      font-size: 9.5px; color: var(--muted); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
     }
     .matrix-staff-chevron {
-      font-size: 16px; line-height: 1; color: #94a3b8; font-weight: 600; flex: 0 0 auto;
+      font-size: 14px; line-height: 1; color: #94a3b8; font-weight: 600; flex: 0 0 auto;
     }
     .matrix-role-dot {
       display: inline-block; width: 6px; height: 6px; border-radius: 50%;
       margin-right: 4px; vertical-align: middle;
     }
+
+    .matrix-right-pane tbody td {
+      width: var(--day-w);
+      min-width: var(--day-w);
+      max-width: var(--day-w);
+      height: var(--row-h);
+    }
     .matrix-cell {
-      width: 100%; min-width: 42px; height: 44px; min-height: 44px; padding: 0;
+      width: 100%; height: var(--row-h); min-height: 0; padding: 0;
       border: none; background: transparent; border-radius: 0;
-      font-size: 12px; font-weight: 700; color: var(--muted);
+      font-size: 11.5px; font-weight: 700; color: var(--muted);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .matrix-cell.c1 { background: var(--amber-bg); color: #b45309; }
@@ -193,23 +271,27 @@
     }
     .matrix-cell:active { filter: brightness(0.93); }
     .matrix-cell:disabled { opacity: 0.6; cursor: wait; }
+
     .matrix-table td.sum-col, .matrix-table th.sum-col {
-      min-width: 54px; width: 54px; background: #f8fafc;
-      font-size: 11px; padding: 0 4px; font-variant-numeric: tabular-nums;
+      width: var(--sum-w); min-width: var(--sum-w); max-width: var(--sum-w);
+      background: #f8fafc; font-size: 10.5px; line-height: 1.15;
+      padding: 0 2px; font-variant-numeric: tabular-nums;
+      border-right: none;
     }
     .matrix-table tfoot tr:first-child td {
       border-top: 2px solid var(--border-strong);
     }
     .matrix-table tfoot td {
-      background: #f8fafc; font-size: 11px; font-weight: 700; height: 28px;
+      background: #f8fafc; font-size: 10.5px; font-weight: 700; height: 24px;
       color: var(--text); font-variant-numeric: tabular-nums;
     }
-    .matrix-table tfoot td.sticky-col {
-      position: -webkit-sticky; position: sticky; left: 0; z-index: 2;
-      text-align: left; padding-left: 8px;
-      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.06);
+    .matrix-left-pane tfoot td {
+      padding-left: 7px;
+      font-size: 10.5px;
     }
     .matrix-table tfoot td.short { background: var(--danger-bg); color: var(--danger-text); }
+    .matrix-table tbody tr:last-child td { border-bottom: none; }
+    .matrix-table tfoot tr:last-child td { border-bottom: none; }
 
     /* Shared Shift Buttons (used in Modals) */
     .s-btn {
@@ -246,7 +328,7 @@
     .overview-item.warn .overview-value { color: var(--danger-text); }
     .overview-item.complete .overview-value { color: #047857; }
 
-    .table-scroll { overflow-x: auto; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+    .table-scroll { overflow-x: auto; border-radius: 12px; }
     .summary-table {
       width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0;
       background: var(--surface); border-radius: 12px; overflow: hidden;
@@ -292,11 +374,11 @@
     }
     .nav-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px 8px; gap: 6px;
+      padding: 5px 8px 6px; gap: 6px;
     }
     .nav-btn {
-      border: none; background: transparent; padding: 8px 4px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 46px;
+      border: none; background: transparent; padding: 6px 4px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 40px;
     }
     .nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
 
@@ -344,14 +426,24 @@
     }
 
     @media (max-width: 560px) {
-      .header { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 12px; }
-      .header-title { font-size: 15px; }
-      .month-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
-      .month-picker select { min-width: 0; width: 100%; min-height: 42px; padding: 6px; }
-      .month-picker .btn-primary { min-height: 42px; }
-      .matrix-scroll { max-height: calc(100dvh - 228px); }
-      .nav-tabs { padding-left: 6px; padding-right: 6px; gap: 4px; }
-      .nav-btn { font-size: 12px; line-height: 1.2; padding: 6px 4px; }
+      :root {
+        --sticky-w: 104px;
+        --day-w: 38px;
+        --sum-w: 46px;
+        --row-h: 34px;
+      }
+      .header { align-items: stretch; flex-direction: column; gap: 6px; padding: 7px 10px; }
+      .header-title { font-size: 14px; }
+      .month-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 5px; }
+      .month-picker select { min-width: 0; width: 100%; min-height: 36px; padding: 4px 6px; font-size: 13px; }
+      .month-picker .btn-primary { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+      .matrix-table thead th { height: 34px; font-size: 10.5px; }
+      .matrix-table tfoot td { height: 22px; font-size: 10px; }
+      .matrix-staff-name { font-size: 11px; }
+      .matrix-staff-sub { font-size: 9px; }
+      .matrix-cell { font-size: 11px; }
+      .nav-tabs { padding: 4px 6px 5px; gap: 4px; }
+      .nav-btn { font-size: 12px; line-height: 1.2; padding: 5px 4px; min-height: 38px; }
       .summary-wrap { padding: 10px 12px; }
       .summary-actions button { min-width: 140px; }
       .table-scroll { overflow: visible; }
@@ -429,7 +521,7 @@
           <button type="button" id="matrixUndoBtn" onclick="undoLastChange()" disabled>Hoàn tác</button>
         </div>
       </div>
-      <div class="matrix-scroll" id="matrixScroll" role="region" aria-label="Bảng phân ca cả tháng"></div>
+      <div class="matrix-card" id="matrixScroll" role="region" aria-label="Bảng phân ca cả tháng"></div>
     </div>
   </div>
 
@@ -912,23 +1004,21 @@
     function renderMatrix() {
       const container = document.getElementById('matrixScroll');
       if (!container) return;
-      const prevScrollLeft = container.scrollLeft;
+      const oldRightPane = container.querySelector('.matrix-right-pane');
+      const prevScrollLeft = oldRightPane ? oldRightPane.scrollLeft : 0;
       const todayIdx = getTodayIdxForCurrentView();
 
-      let thead = '<thead><tr><th class="sticky-col">Nhân sự</th>';
-      for (let d = 0; d < daysInMonth; d++) {
-        const dt = new Date(currentYear, currentMonth - 1, d + 1);
-        const dow = dt.getDay();
-        const isWknd = dow === 0 || dow === 6;
-        const isToday = d === todayIdx;
-        thead += `<th class="${isWknd ? 'weekend' : ''} ${isToday ? 'today-col' : ''}">${String(d + 1).padStart(2, '0')}<br>${DOW[dow]}</th>`;
-      }
-      thead += '<th class="sum-col">Giờ<br>(Công)</th></tr></thead>';
+      const reqs = [
+        { code: 'C1', min: 2 },
+        { code: 'C2', min: 2 },
+        { code: 'C3', min: 3 },
+        { code: 'HC', min: 0 }
+      ];
 
-      let tbody = '<tbody>';
+      // Left fixed pane (staff names + footer labels)
+      let leftHtml = '<table class="matrix-table"><thead><tr><th>Nhân sự</th></tr></thead><tbody>';
       STAFF.forEach((s, sIdx) => {
-        const st = calcStaffStats(sIdx);
-        tbody += `<tr><td class="sticky-col" onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${s.name}">
+        leftHtml += `<tr><td onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${s.name}">
           <div class="matrix-staff-row">
             <div class="matrix-staff-info">
               <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span>${shortStaffName(s.name)}</div>
@@ -936,7 +1026,28 @@
             </div>
             <span class="matrix-staff-chevron" aria-hidden="true">›</span>
           </div>
-        </td>`;
+        </td></tr>`;
+      });
+      leftHtml += '</tbody><tfoot>';
+      reqs.forEach(r => {
+        leftHtml += `<tr><td>Tổng ${r.code}</td></tr>`;
+      });
+      leftHtml += '</tfoot></table>';
+
+      // Right scrollable pane (days + sum)
+      let rightHtml = '<table class="matrix-table"><thead><tr>';
+      for (let d = 0; d < daysInMonth; d++) {
+        const dt = new Date(currentYear, currentMonth - 1, d + 1);
+        const dow = dt.getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const isToday = d === todayIdx;
+        rightHtml += `<th class="${isWknd ? 'weekend' : ''} ${isToday ? 'today-col' : ''}">${String(d + 1).padStart(2, '0')}<br>${DOW[dow]}</th>`;
+      }
+      rightHtml += '<th class="sum-col">Giờ<br>(Công)</th></tr></thead><tbody>';
+
+      STAFF.forEach((s, sIdx) => {
+        const st = calcStaffStats(sIdx);
+        rightHtml += '<tr>';
         for (let d = 0; d < daysInMonth; d++) {
           const val = schedule[sIdx][d] || '';
           const prevVal = d > 0 ? schedule[sIdx][d - 1] : prevMonthLastShifts[sIdx];
@@ -945,33 +1056,31 @@
           const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
           const cls = getShiftCellClass(val) || (isWknd ? 'weekend-empty' : '');
           const label = isBad ? '!C1' : (val || '·');
-          tbody += `<td><button type="button" class="matrix-cell ${cls} ${isBad ? 'c3-c1-bad' : ''}" aria-label="${s.name}, ngày ${d + 1}/${currentMonth}: ${val || 'trống'}" onclick="openShiftModal(${sIdx}, ${d})">${label}</button></td>`;
+          rightHtml += `<td><button type="button" class="matrix-cell ${cls} ${isBad ? 'c3-c1-bad' : ''}" aria-label="${s.name}, ngày ${d + 1}/${currentMonth}: ${val || 'trống'}" onclick="openShiftModal(${sIdx}, ${d})">${label}</button></td>`;
         }
-        tbody += `<td class="sum-col"><b>${st.hours}</b><br><span style="color:var(--primary)">${st.days}</span></td></tr>`;
+        rightHtml += `<td class="sum-col"><b>${st.hours}</b><br><span style="color:var(--primary)">${st.days}</span></td></tr>`;
       });
-      tbody += '</tbody>';
+      rightHtml += '</tbody><tfoot>';
 
-      const reqs = [
-        { code: 'C1', min: 2 },
-        { code: 'C2', min: 2 },
-        { code: 'C3', min: 3 },
-        { code: 'HC', min: 0 }
-      ];
-      let tfoot = '<tfoot>';
       reqs.forEach(r => {
-        tfoot += `<tr><td class="sticky-col">Tổng ${r.code}</td>`;
+        rightHtml += '<tr>';
         for (let d = 0; d < daysInMonth; d++) {
           const { counts, hasActiveShift } = validateDay(d);
           const cnt = counts[r.code] || 0;
           const short = hasActiveShift && r.min > 0 && cnt < r.min;
-          tfoot += `<td class="${short ? 'short' : ''}">${cnt || ''}</td>`;
+          rightHtml += `<td class="${short ? 'short' : ''}">${cnt || ''}</td>`;
         }
-        tfoot += '<td></td></tr>';
+        rightHtml += '<td class="sum-col"></td></tr>';
       });
-      tfoot += '</tfoot>';
+      rightHtml += '</tfoot></table>';
 
-      container.innerHTML = `<table class="matrix-table">${thead}${tbody}${tfoot}</table>`;
-      container.scrollLeft = prevScrollLeft;
+      container.innerHTML = `<div class="matrix-split">
+        <div class="matrix-left-pane">${leftHtml}</div>
+        <div class="matrix-right-pane">${rightHtml}</div>
+      </div>`;
+
+      const newRightPane = container.querySelector('.matrix-right-pane');
+      if (newRightPane) newRightPane.scrollLeft = prevScrollLeft;
     }
 
     function calcStaffStats(sIdx) {
