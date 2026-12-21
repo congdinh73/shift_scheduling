@@ -556,6 +556,7 @@
         const nextYear = +ySel.value;
         const hasChanged = nextMonth !== currentMonth || nextYear !== currentYear;
         const loadBtn = document.getElementById('loadButton');
+        document.querySelectorAll('#view-sync button').forEach(btn => { btn.disabled = hasChanged; });
         if (hasChanged) {
           updateDraftStatus(`Đã chọn Tháng ${nextMonth}/${nextYear} • Bấm "Tải lịch" để mở`);
           loadBtn.style.background = '#d97706';
@@ -637,26 +638,6 @@
         return prevMonthLastShifts;
       }
       return prevMonthSecondLastShifts;
-    }
-
-    async function changeSchedulePeriod() {
-      const monthSelect = document.getElementById('monthSelect');
-      const yearSelect = document.getElementById('yearSelect');
-      const nextMonth = +monthSelect.value;
-      const nextYear = +yearSelect.value;
-      if (scheduleDirty && !await askConfirm('Lịch có thay đổi chưa lưu. Nếu chuyển tháng/năm, các thay đổi này sẽ bị bỏ.', { title: 'Bỏ thay đổi chưa lưu', danger: true })) {
-        monthSelect.value = currentMonth;
-        yearSelect.value = currentYear;
-        return;
-      }
-      if (scheduleDirty) {
-        try { localStorage.removeItem(draftStorageKey()); } catch (error) { console.warn('Could not remove discarded draft:', error); }
-      }
-      currentMonth = nextMonth;
-      currentYear = nextYear;
-      resetEmptySchedule();
-      loadPrevMonthLastShifts();
-      if (!restoreDraft()) loadFromSheet();
     }
 
     function showToast(msg) {
@@ -859,7 +840,7 @@
         const chip = document.createElement('div');
         chip.className = `day-chip ${d === selectedDay ? 'active' : ''}`;
         chip.innerHTML = `
-          <span class="day-dot ${warnings.length ? 'dot-warn' : unassigned ? 'dot-empty' : 'dot-ok'}"></span>
+          <span class="day-dot ${(warnings.length || !hasActiveShift && !unassigned) ? 'dot-warn' : unassigned ? 'dot-empty' : 'dot-ok'}"></span>
           <span class="dow">${DOW[dateObj.getDay()]}</span>
           <span class="dom">${String(d + 1).padStart(2, '0')}</span>
         `;
@@ -1188,6 +1169,7 @@
           monthSelect.value = currentMonth;
           yearSelect.value = currentYear;
           document.getElementById('loadButton').style.background = '';
+      document.querySelectorAll('#view-sync button').forEach(btn => { btn.disabled = false; });
           updateDraftStatus('');
           return;
         }
@@ -1268,6 +1250,11 @@
       if (SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
         return showToast('Chưa gắn URL Apps Script!');
       }
+      const selMonth = +document.getElementById('monthSelect').value;
+      const selYear = +document.getElementById('yearSelect').value;
+      if (selMonth !== currentMonth || selYear !== currentYear) {
+        return showToast(`Bạn đang chọn Tháng ${selMonth}/${selYear} — hãy bấm "Tải lịch" trước khi lưu!`);
+      }
       if (action === 'sync_all' && !await askConfirm(getMonthlyReviewMessage(), { title: 'Kiểm tra trước khi chốt', danger: true, acceptLabel: 'Chốt và cập nhật' })) return;
       const buttons = [...document.querySelectorAll('#view-sync button')];
       const originalLabels = buttons.map(button => button.textContent);
@@ -1300,9 +1287,11 @@
             persistDraft();
             updateDraftStatus('Đã lưu lên Google Sheets');
           }
+          const pcTab = data.phanCong?.tabName || '';
+          const ccTab = data.chamCong?.tabName || '';
           showToast(action === 'sync_all'
-            ? '✅ Đã lưu Phân Công & Đổ Chấm Công!'
-            : '✅ Đã lưu Bảng Phân Công!');
+            ? `✅ Đã lưu ${pcTab || 'Phân Công'} & chốt vào ${ccTab || 'Chấm Công'}!`
+            : `✅ Đã lưu ${pcTab || 'Bảng Phân Công'}!`);
         } else {
           showToast('Lỗi: ' + data.message);
         }
