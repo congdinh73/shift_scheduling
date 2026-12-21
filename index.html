@@ -28,7 +28,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding-bottom: calc(124px + env(safe-area-inset-bottom));
+      background: var(--bg); color: var(--text); padding-bottom: calc(76px + env(safe-area-inset-bottom));
     }
 
     /* Header */
@@ -352,8 +352,8 @@
     .alert-details { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); }
     .alert-box.collapsed .alert-details { display: none; }
 
-    /* Nav tabs: 4 tabs */
-    .nav-tabs { grid-template-columns: repeat(4, 1fr); }
+    /* Nav tabs: 3 tabs */
+    .nav-tabs { grid-template-columns: repeat(3, 1fr); }
 
     /* Matrix View (Bảng tháng giống Sheet) */
     .matrix-wrap { padding: 10px 12px 16px; }
@@ -366,20 +366,21 @@
     .matrix-toolbar-btns button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
     .matrix-mode-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     .matrix-scroll {
-      overflow: auto; max-height: calc(100vh - 220px); border-radius: 12px;
+      overflow: auto; max-height: calc(100vh - 185px); border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface);
       -webkit-overflow-scrolling: touch;
     }
     .matrix-table {
       width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0;
       font-size: 12px; border: none; border-radius: 0; table-layout: auto;
+      overflow: visible;
     }
     .matrix-table th, .matrix-table td {
       padding: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
       text-align: center; vertical-align: middle; background: var(--surface);
     }
     .matrix-table thead th {
-      position: sticky; top: 0; z-index: 3; background: #f8fafc;
+      position: -webkit-sticky; position: sticky; top: 0; z-index: 3; background: #f8fafc;
       min-width: 38px; width: 38px; height: 42px; font-size: 11px; color: var(--muted);
     }
     .matrix-table thead th.weekend { background: #eef2ff; color: #4338ca; }
@@ -389,7 +390,7 @@
       text-align: left; padding-left: 8px; box-shadow: 2px 0 5px rgba(15,23,42,0.06);
     }
     .matrix-table tbody td.sticky-col {
-      position: sticky; left: 0; z-index: 2; min-width: 112px; width: 112px; max-width: 112px;
+      position: -webkit-sticky; position: sticky; left: 0; z-index: 2; min-width: 112px; width: 112px; max-width: 112px;
       text-align: left; padding: 6px 6px 6px 8px; background: var(--surface);
       box-shadow: 2px 0 5px rgba(15,23,42,0.06); cursor: pointer;
     }
@@ -418,7 +419,7 @@
       background: #f8fafc; font-size: 11px; font-weight: 700; height: 26px; color: var(--text);
     }
     .matrix-table tfoot td.sticky-col {
-      position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 8px;
+      position: -webkit-sticky; position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 8px;
       box-shadow: 2px 0 5px rgba(15,23,42,0.06);
     }
     .matrix-table tfoot td.short { background: #fee2e2; color: #b91c1c; }
@@ -490,52 +491,17 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- VIEW 1: XẾP THEO NGÀY -->
-  <div id="view-daily">
-    <div class="day-strip" id="dayStrip"></div>
-    <div class="view-mode-bar">
-      <div class="role-filter">
-        <label for="roleFilter" class="sr-only">Hiển thị</label>
-        <select id="roleFilter" onchange="renderDailyStaff()">
-          <option value="all">Tất cả vị trí</option>
-          <option value="Trưởng ca">Trưởng ca</option>
-          <option value="Kỹ thuật">Kỹ thuật</option>
-          <option value="Thu phí viên">Thu phí viên</option>
-        </select>
-      </div>
-      <button type="button" class="mode-toggle-btn active" id="compactToggleBtn" onclick="toggleCompactMode()">Xem: Gọn</button>
-    </div>
-    <div class="daily-actions">
-      <button id="undoButton" onclick="undoLastChange()" disabled>Hoàn tác</button>
-      <button id="copyPrevDayBtn" onclick="copyPreviousDaySchedule()">Chép ca hôm qua</button>
-    </div>
-    <div class="empty-month-banner" id="emptyMonthBanner">
-      <div class="empty-month-text">Tháng này chưa có lịch trực.</div>
-      <button type="button" onclick="autoRotateSchedule()">Tạo lịch xoay ca</button>
-    </div>
-    <div class="alert-box collapsed" id="alertBox" onclick="toggleAlertDetails()"></div>
-    <div class="day-roster collapsed" id="dayRoster">
-      <div class="day-roster-head" onclick="toggleDayRoster()">
-        <span id="dayRosterTitle">Tổng quan cả trạm trong ngày</span>
-        <span class="day-roster-toggle" id="dayRosterToggle">Mở rộng</span>
-      </div>
-      <div class="day-roster-grid" id="dayRosterGrid"></div>
-    </div>
-    <div id="staffContainer" class="staff-list-wrap"></div>
-  </div>
-
   <!-- VIEW 2: BẢNG THÁNG (GIỐNG SHEET) -->
-  <div id="view-matrix" style="display:none;">
+  <div id="view-matrix" style="display:block;">
     <div class="matrix-wrap">
       <div class="empty-month-banner" id="emptyMonthBannerMatrix" style="margin:0 0 8px;">
         <div class="empty-month-text">Tháng này chưa có lịch trực.</div>
         <button type="button" onclick="autoRotateSchedule()">Tạo lịch xoay ca</button>
       </div>
       <div class="matrix-toolbar">
-        <div class="matrix-hint" id="matrixHint">Chạm ô để đổi ca • Chạm tên để điền dải ngày</div>
+        <div class="matrix-hint" id="matrixHint">Chạm ô để chọn ca • Chạm tên để điền dải ngày</div>
         <div class="matrix-toolbar-btns">
           <button type="button" id="matrixUndoBtn" onclick="undoLastChange()" disabled>Hoàn tác</button>
-          <button type="button" class="matrix-mode-btn active" id="matrixModeBtn" onclick="toggleMatrixTapMode()">Chạm: Xoay ca</button>
         </div>
       </div>
       <div class="matrix-scroll" id="matrixScroll" role="region" aria-label="Bảng phân ca cả tháng"></div>
@@ -597,10 +563,8 @@
 
   <!-- BOTTOM PANEL -->
   <div class="bottom-panel">
-    <div class="live-counter" id="liveCounter" role="status" aria-live="polite"></div>
     <div class="nav-tabs">
-      <button class="nav-btn active" id="tab-daily" onclick="switchTab('daily')">Xếp ca</button>
-      <button class="nav-btn" id="tab-matrix" onclick="switchTab('matrix')">Bảng tháng</button>
+      <button class="nav-btn active" id="tab-matrix" aria-current="page" onclick="switchTab('matrix')">Bảng tháng</button>
       <button class="nav-btn" id="tab-summary" onclick="switchTab('summary')">Tổng hợp</button>
       <button class="nav-btn" id="tab-sync" onclick="switchTab('sync')">Lưu / Chốt</button>
     </div>
@@ -918,37 +882,16 @@
     }
 
     function renderAll() {
-      renderDayStrip();
-      renderDayRoster();
-      renderDailyStaff();
-      renderCounterAndAlerts();
       renderSummary();
       renderMatrix();
       const empty = isMonthEmpty();
-      const b1 = document.getElementById('emptyMonthBanner');
       const b2 = document.getElementById('emptyMonthBannerMatrix');
-      if (b1) b1.classList.toggle('show', empty);
       if (b2) b2.classList.toggle('show', empty);
 
-      const undoButton = document.getElementById('undoButton');
-      undoButton.disabled = !undoHistory.length;
-      undoButton.textContent = undoHistory.length ? `Hoàn tác (${undoHistory.length})` : 'Hoàn tác';
       const mUndo = document.getElementById('matrixUndoBtn');
       if (mUndo) {
         mUndo.disabled = !undoHistory.length;
         mUndo.textContent = undoHistory.length ? `Hoàn tác (${undoHistory.length})` : 'Hoàn tác';
-      }
-
-      const copyBtn = document.getElementById('copyPrevDayBtn');
-      const prevShifts = getPreviousDayShifts();
-      const hasPrevData = prevShifts.some(v => v !== '');
-      copyBtn.disabled = !hasPrevData;
-      if (selectedDay > 0) {
-        copyBtn.textContent = `Chép ca ngày ${selectedDay}/${currentMonth}`;
-      } else {
-        const prev = getPrevPeriod();
-        const lastDom = new Date(prev.year, prev.month, 0).getDate();
-        copyBtn.textContent = `Chép ca ${lastDom}/${prev.month}`;
       }
     }
 
@@ -1200,9 +1143,11 @@
     function rememberUndo() {
       undoHistory.push(schedule.map(row => [...row]));
       if (undoHistory.length > 20) undoHistory.shift();
-      const button = document.getElementById('undoButton');
-      button.disabled = false;
-      button.textContent = `Hoàn tác (${undoHistory.length})`;
+      const mUndo = document.getElementById('matrixUndoBtn');
+      if (mUndo) {
+        mUndo.disabled = false;
+        mUndo.textContent = `Hoàn tác (${undoHistory.length})`;
+      }
     }
 
     function undoLastChange() {
@@ -1219,16 +1164,24 @@
       document.getElementById('modalTitle').textContent = `${STAFF[sIdx].name} • Ngày ${dayIdx + 1}/${currentMonth}`;
       const grid = document.getElementById('modalShiftGrid');
       if (showAll) {
-        grid.innerHTML = `
-          <button class="s-btn" data-val="C1" onclick="applyCustomShift('C1')">C1</button>
-          <button class="s-btn" data-val="C2" onclick="applyCustomShift('C2')">C2</button>
-          <button class="s-btn" data-val="C3" onclick="applyCustomShift('C3')">C3</button>
-          <button class="s-btn" data-val="HC" onclick="applyCustomShift('HC')">HC</button>
-          <button class="s-btn" data-val="N" onclick="applyCustomShift('N')">N (Nghỉ)</button>
-          <button class="s-btn" data-val="P" onclick="applyCustomShift('P')">P (Phép)</button>
-          <button class="s-btn" data-val="CĐ" onclick="applyCustomShift('CĐ')">CĐ</button>
-          <button class="s-btn" onclick="applyCustomShift('')">Xóa ca</button>
-        `;
+        const cur = schedule[sIdx][dayIdx] || '';
+        const prevVal = dayIdx > 0 ? schedule[sIdx][dayIdx - 1] : prevMonthLastShifts[sIdx];
+        const warnC1 = prevVal === 'C3';
+        const items = [
+          { val: 'C1', label: warnC1 ? '!C1' : 'C1', cls: warnC1 ? 'c3-c1-warn' : '' },
+          { val: 'C2', label: 'C2', cls: '' },
+          { val: 'C3', label: 'C3', cls: '' },
+          { val: 'HC', label: 'HC', cls: '' },
+          { val: 'N', label: 'N (Nghỉ)', cls: '' },
+          { val: 'P', label: 'P (Phép)', cls: '' },
+          { val: 'CĐ', label: 'CĐ', cls: '' },
+          { val: '', label: 'Xóa ca', cls: '' }
+        ];
+        grid.innerHTML = items.map(it => {
+          const isSel = cur === it.val && it.val !== '';
+          const dv = (it.val === 'P' || it.val === 'CĐ') ? 'OTHER' : it.val;
+          return `<button class="s-btn ${isSel ? 'selected' : ''} ${it.cls}" data-val="${dv}" onclick="applyCustomShift('${it.val}')">${it.label}</button>`;
+        }).join('');
       } else {
         grid.innerHTML = `
           <button class="s-btn" onclick="applyCustomShift('P')">P (Phép)</button>
@@ -1287,23 +1240,12 @@
       btn.textContent = matrixTapMode === 'cycle' ? 'Chạm: Xoay ca' : 'Chạm: Chọn ca';
       btn.classList.toggle('active', matrixTapMode === 'cycle');
       document.getElementById('matrixHint').textContent = matrixTapMode === 'cycle'
-        ? 'Chạm ô đổi vòng (C3→C2→C1→HC→N→trống) • Chạm tên để điền dải'
+        ? 'Chạm ô đổi vòng (C1→C2→C3→HC→N→trống) • Chạm tên để điền dải'
         : 'Chạm ô mở bảng chọn ca • Chạm tên để điền dải ngày';
     }
 
     function handleMatrixCellClick(sIdx, dIdx) {
-      if (matrixTapMode === 'pick') {
-        openOtherModal(sIdx, dIdx, true);
-        return;
-      }
-      const order = ['', 'C3', 'C2', 'C1', 'HC', 'N'];
-      const cur = schedule[sIdx][dIdx] || '';
-      const pos = order.indexOf(cur);
-      const next = pos === -1 ? '' : order[(pos + 1) % order.length];
-      rememberUndo();
-      schedule[sIdx][dIdx] = next;
-      markScheduleDirty();
-      renderAll();
+      openOtherModal(sIdx, dIdx, true);
     }
 
     function openRangeModal(sIdx) {
@@ -1507,12 +1449,11 @@
     }
 
     function switchTab(tab) {
-      ['daily', 'matrix', 'summary', 'sync'].forEach(t => {
+      ['matrix', 'summary', 'sync'].forEach(t => {
         document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
         document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
         document.getElementById(`tab-${t}`).setAttribute('aria-current', t === tab ? 'page' : 'false');
       });
-      document.getElementById('liveCounter').style.display = tab === 'daily' ? 'flex' : 'none';
       if (tab === 'matrix') renderMatrix();
       if (tab === 'summary') renderSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
