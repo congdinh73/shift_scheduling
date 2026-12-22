@@ -428,6 +428,7 @@
     }
     .modal-sheet {
       background: var(--surface); width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto;
       border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
     }
     .modal-title { font-weight: 700; font-size: 15px; line-height: 1.3; }
@@ -706,7 +707,17 @@
     let scheduleDirty = false;
     let undoHistory = [];
     let loadRequestId = 0;
+    let prevLoadRequestId = 0;
     let shouldScrollToToday = true;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function getTodayIdxForCurrentView() {
       const now = new Date();
@@ -773,6 +784,17 @@
       mSel.onchange = onPeriodChange;
       ySel.onchange = onPeriodChange;
 
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (document.getElementById('confirmModal').style.display === 'flex') {
+          resolveConfirm(false);
+        } else if (document.getElementById('otherModal').style.display === 'flex') {
+          closeModal();
+        } else if (document.getElementById('rangeModal').style.display === 'flex') {
+          closeRangeModal();
+        }
+      });
+
       resetEmptySchedule();
       loadPrevMonthLastShifts();
       if (!restoreDraft()) loadFromSheet();
@@ -808,15 +830,16 @@
       } catch (e) { /* ignore */ }
 
       if (SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      const reqId = ++prevLoadRequestId;
       const reqMonth = currentMonth;
       const reqYear = currentYear;
       try {
         const res = await fetch(`${SCRIPT_URL}?action=load&month=${prev.month}&year=${prev.year}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (currentMonth !== reqMonth || currentYear !== reqYear) return;
+        if (reqId !== prevLoadRequestId || currentMonth !== reqMonth || currentYear !== reqYear) return;
         if (data.status === 'found' && Array.isArray(data.schedule) && data.schedule.length === STAFF.length) {
-          prevMonthLastShifts = data.schedule.map(row => Array.isArray(row) && row.length >= 1 ? (row[row.length - 1] || '') : '');
+          prevMonthLastShifts = data.schedule.map(row => Array.isArray(row) && row.length >= 1 && typeof row[row.length - 1] === 'string' ? row[row.length - 1] : '');
           renderAll();
         }
       } catch (e) { /* ignore */ }
@@ -1032,8 +1055,16 @@
 
     function applyRangeShift(val) {
       if (rangeStaffIdx === null) return;
-      const from = Math.max(1, Math.min(daysInMonth, parseInt(document.getElementById('rangeFrom').value, 10) || 1));
-      const to = Math.max(from, Math.min(daysInMonth, parseInt(document.getElementById('rangeTo').value, 10) || from));
+      const rawFrom = parseInt(document.getElementById('rangeFrom').value, 10);
+      const rawTo = parseInt(document.getElementById('rangeTo').value, 10);
+      if (Number.isNaN(rawFrom) || Number.isNaN(rawTo)) {
+        return showToast('Vui lòng nhập số ngày hợp lệ.');
+      }
+      const from = Math.max(1, Math.min(daysInMonth, rawFrom));
+      const to = Math.max(1, Math.min(daysInMonth, rawTo));
+      if (from > to) {
+        return showToast(`Khoảng ngày không hợp lệ: Từ ngày (${from}) phải nhỏ hơn hoặc bằng Đến ngày (${to}).`);
+      }
       rememberUndo();
       for (let d = from - 1; d < to; d++) {
         schedule[rangeStaffIdx][d] = val;
@@ -1061,11 +1092,14 @@
       // Left fixed pane (staff names + footer labels)
       let leftHtml = '<table class="matrix-table"><thead><tr><th>Nhân sự</th></tr></thead><tbody>';
       STAFF.forEach((s, sIdx) => {
-        leftHtml += `<tr><td onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${s.name}">
+        const safeName = escapeHtml(s.name);
+        const safeShort = escapeHtml(shortStaffName(s.name));
+        const safeRole = escapeHtml(s.role);
+        leftHtml += `<tr><td onclick="openRangeModal(${sIdx})" title="Chạm để điền dải ngày cho ${safeName}">
           <div class="matrix-staff-row">
             <div class="matrix-staff-info">
-              <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span><span>${shortStaffName(s.name)}</span></div>
-              <div class="matrix-staff-sub">${s.role}</div>
+              <div class="matrix-staff-name"><span class="matrix-role-dot" style="background:${getRoleColor(s.role)}"></span><span>${safeShort}</span></div>
+              <div class="matrix-staff-sub">${safeRole}</div>
             </div>
             <span class="matrix-staff-chevron" aria-hidden="true">›</span>
           </div>
@@ -1090,6 +1124,7 @@
 
       STAFF.forEach((s, sIdx) => {
         const st = calcStaffStats(sIdx);
+        const safeName = escapeHtml(s.name);
         rightHtml += '<tr>';
         for (let d = 0; d < daysInMonth; d++) {
           const val = schedule[sIdx][d] || '';
@@ -1098,8 +1133,9 @@
           const dt = new Date(currentYear, currentMonth - 1, d + 1);
           const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
           const cls = getShiftCellClass(val) || (isWknd ? 'weekend-empty' : '');
-          const label = isBad ? '!C1' : (val || '·');
-          rightHtml += `<td><button type="button" class="matrix-cell ${cls} ${isBad ? 'c3-c1-bad' : ''}" aria-label="${s.name}, ngày ${d + 1}/${currentMonth}: ${val || 'trống'}" onclick="openShiftModal(${sIdx}, ${d})">${label}</button></td>`;
+          const label = isBad ? '!C1' : (val ? escapeHtml(val) : '·');
+          const safeValLabel = escapeHtml(val || 'trống');
+          rightHtml += `<td><button type="button" class="matrix-cell ${cls} ${isBad ? 'c3-c1-bad' : ''}" aria-label="${safeName}, ngày ${d + 1}/${currentMonth}: ${safeValLabel}" onclick="openShiftModal(${sIdx}, ${d})">${label}</button></td>`;
         }
         rightHtml += `<td class="sum-col"><b>${st.hours}</b><br><span style="color:var(--primary)">${st.days}</span></td></tr>`;
       });
@@ -1206,9 +1242,11 @@
       const requestedMonth = currentMonth;
       const requestedYear = currentYear;
       const requestedDays = daysInMonth;
+      const loadButton = document.getElementById('loadButton');
       document.body.classList.add('loading-schedule');
       document.getElementById('monthSelect').disabled = true;
       document.getElementById('yearSelect').disabled = true;
+      if (loadButton) loadButton.disabled = true;
       showToast('Đang tạo lịch nối ca...');
       try {
         const res = await fetch(`${SCRIPT_URL}?action=auto_continue&month=${requestedMonth}&year=${requestedYear}`);
@@ -1235,6 +1273,7 @@
         document.body.classList.remove('loading-schedule');
         document.getElementById('monthSelect').disabled = false;
         document.getElementById('yearSelect').disabled = false;
+        if (loadButton) loadButton.disabled = false;
       }
     }
 
@@ -1287,6 +1326,7 @@
       }
 
       loadButton.classList.remove('btn-needs-load');
+      document.querySelectorAll('#view-sync button').forEach(btn => { btn.disabled = false; });
 
       if (periodChanged) {
         currentMonth = nextMonth;
@@ -1311,6 +1351,9 @@
         if (requestId !== loadRequestId) return;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (data.status === 'error') {
+          throw new Error(data.message || 'Lỗi từ Apps Script');
+        }
         if (data.status === 'found' && data.schedule) {
           const loaded = data.schedule;
           if (!Array.isArray(loaded) || loaded.length !== STAFF.length ||
@@ -1325,8 +1368,9 @@
           persistDraft();
           updateDraftStatus('Đã tải từ Google Sheets');
           renderAll();
-          showToast(`Đã tải ${data.tabName}`);
+          showToast(`Đã tải ${data.tabName || 'lịch từ Google Sheets'}`);
         } else {
+          schedule = Array.from({ length: STAFF.length }, () => Array(daysInMonth).fill(''));
           scheduleDirty = false;
           undoHistory = [];
           persistDraft();
@@ -1364,8 +1408,13 @@
       const originalLabels = buttons.map(button => button.textContent);
       const monthSelect = document.getElementById('monthSelect');
       const yearSelect = document.getElementById('yearSelect');
+      const loadButton = document.getElementById('loadButton');
+      const sentMonth = currentMonth;
+      const sentYear = currentYear;
+      document.body.classList.add('loading-schedule');
       monthSelect.disabled = true;
       yearSelect.disabled = true;
+      if (loadButton) loadButton.disabled = true;
       buttons.forEach(button => { button.disabled = true; });
       const qBtn = document.getElementById('quickSaveBtn');
       if (qBtn) { qBtn.disabled = true; qBtn.textContent = 'Đang lưu...'; }
@@ -1379,15 +1428,16 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action,
-            month: currentMonth,
-            year: currentYear,
-            schedule
+            month: sentMonth,
+            year: sentYear,
+            schedule: sentSchedule
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.status === 'success') {
-          if (JSON.stringify(schedule) === JSON.stringify(sentSchedule)) {
+          if (currentMonth === sentMonth && currentYear === sentYear &&
+              JSON.stringify(schedule) === JSON.stringify(sentSchedule)) {
             scheduleDirty = false;
             persistDraft();
             updateDraftStatus('Đã lưu lên Google Sheets');
@@ -1398,12 +1448,13 @@
             ? `✅ Đã lưu ${pcTab || 'Phân Công'} & chốt vào ${ccTab || 'Chấm Công'}!`
             : `✅ Đã lưu ${pcTab || 'Bảng Phân Công'}!`);
         } else {
-          showToast('Lỗi: ' + data.message);
+          showToast('Lỗi: ' + (data.message || 'Không rõ nguyên nhân'));
         }
       } catch (e) {
         console.error('Sync schedule failed:', e);
         showToast('Lỗi gửi dữ liệu; kiểm tra kết nối và quyền Apps Script');
       } finally {
+        document.body.classList.remove('loading-schedule');
         buttons.forEach((button, idx) => {
           button.disabled = false;
           button.textContent = originalLabels[idx];
@@ -1411,6 +1462,7 @@
         if (qBtn) { qBtn.disabled = false; qBtn.textContent = 'Lưu phân ca'; }
         monthSelect.disabled = false;
         yearSelect.disabled = false;
+        if (loadButton) loadButton.disabled = false;
       }
     }
 
